@@ -28,7 +28,13 @@ outline:
       - 상태 파일(state)이 하는 일
       - init → plan → apply → destroy 사이클
       - 간단한 리소스 하나를 코드로 만들고 지우기
-materials: []
+materials:
+  - label: 5일차 (9/9) — 클라우드 서비스와 Terraform
+    file: 2026-09-dc-server-network/260909_데이터센터-서버네트워크-기초_5일차.pptx
+    preview: 2026-09-dc-server-network/260909_데이터센터-서버네트워크-기초_5일차.pdf
+    kind: pptx
+    size: 0.5 MB
+    note: 전체 22장. 모든 도식은 편집 가능한 파워포인트 도형입니다.
 ---
 
 > 이 모듈의 강의자료는 교육 진행에 맞춰 순차적으로 올라갑니다.

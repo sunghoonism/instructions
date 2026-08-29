@@ -1,7 +1,7 @@
 # 로컬에서 `npm run cf:dev` 로 잠금 해제 기능을 테스트할 때 쓰는 값입니다.
 # 이 파일을 .dev.vars 로 복사해서 값을 채우세요. (.dev.vars 는 커밋되지 않습니다)
 #
-# 실제 배포 값은 Cloudflare Pages > Settings > Variables and Secrets 에 등록합니다.
+# 실제 배포 값은 Cloudflare 대시보드의 Worker > Settings > Variables and Secrets 에 등록합니다.
 
 AUTH_SECRET="아무도-모르는-충분히-긴-임의-문자열"
 

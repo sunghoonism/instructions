@@ -27,7 +27,7 @@ const envKey = 'CODE_' + slug.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 // 사람이 받아 적기 쉬우면서도 추측하기 어려운 길이
 const code = `${slug.slice(0, 7).replace(/-/g, '')}-${randomBytes(5).toString('hex')}`;
 
-console.log('Cloudflare Pages > Settings > Environment variables:');
+console.log('Cloudflare 대시보드 > 이 Worker > Settings > Variables and Secrets:');
 console.log('');
 console.log(`  ${envKey} = ${code}`);
 console.log('');

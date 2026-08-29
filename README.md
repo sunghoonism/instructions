@@ -4,8 +4,8 @@
 과정 개요와 수업 노트는 공개하고, 강의자료 다운로드만 과정별 접근 코드로 보호합니다.
 
 - **Astro + Tailwind** 정적 사이트
-- **Cloudflare Pages** 배포 (GitHub 저장소 연동)
-- **Cloudflare Pages Functions** 로 `/dl/*` 자료 요청에 접근 코드 검사
+- **Cloudflare Workers + 정적 자산** 배포 — <https://instructions.sunghoonism.workers.dev>
+- Worker가 `/dl/*` 자료 요청마다 접근 코드를 검사 (Cloudflare Pages 어댑터도 함께 포함)
 
 ---
 
@@ -16,9 +16,10 @@
 3. [새 교육 과정 추가하기](#새-교육-과정-추가하기)
 4. [강의자료 올리기](#강의자료-올리기)
 5. [수업 노트 쓰기](#수업-노트-쓰기)
-6. [접근 코드 구조](#접근-코드-구조)
-7. [Cloudflare Pages 배포](#cloudflare-pages-배포)
-8. [자주 하는 작업 정리](#자주-하는-작업-정리)
+6. [강의 슬라이드 만들기](#강의-슬라이드-만들기)
+7. [접근 코드 구조](#접근-코드-구조)
+8. [배포 (Cloudflare Workers)](#배포-cloudflare-workers)
+9. [자주 하는 작업 정리](#자주-하는-작업-정리)
 
 ---
 
@@ -34,18 +35,21 @@ npm run dev        # http://localhost:4321 — 글 쓰고 디자인 볼 때
 
 ```bash
 cp .dev.vars.example .dev.vars   # 최초 1회, 값을 채워 넣으세요
-npm run cf:dev                   # http://localhost:8788 — 빌드 + Functions 포함 실행
+npm run cf:dev                   # http://localhost:8788 — 빌드 + Worker 포함 실행
 ```
 
 | 명령 | 하는 일 |
 | --- | --- |
 | `npm run dev` | 개발 서버 (빠름, Functions 없음) |
 | `npm run build` | `dist/` 정적 빌드 |
-| `npm run cf:dev` | 빌드 후 Cloudflare 런타임으로 실행 (잠금 해제 테스트) |
+| `npm run cf:dev` | 빌드 후 Workers 런타임으로 실행 (잠금 해제 테스트) |
+| `npm run deploy` | 빌드 후 Cloudflare에 배포 |
+| `npm run pages:dev` | Pages 런타임으로 실행 (Pages에 배포할 때만) |
 | `npm run check` | 타입·콘텐츠 스키마 검사 |
 | `npm run new:course` | 새 과정 뼈대 생성 |
 | `npm run slides:pdf` | `public/dl` 의 pptx → pdf 변환 |
 | `npm run gen:code` | 접근 코드 / AUTH_SECRET 생성 |
+| `node scripts/slides/build.mjs` | 9월 과정 강의 슬라이드 생성 |
 
 ---
 
@@ -65,7 +69,8 @@ src/content/
 │  └─ 2026-09-dc-server-network/
 │     ├─ 01-computer-os.md ...
 └─ posts/
-   └─ infra-evolution-to-cloud-native.md  ← 수업 노트(블로그 글)
+   ├─ infra-evolution-to-cloud-native.md  ← 수업 노트(블로그 글)
+   └─ 2026-09-day1-computer-system-and-os.md
 
 public/dl/
 └─ 2026-08-dc-it-infra/                   ← 실제 파일. 접근 코드로 보호됨
@@ -159,8 +164,9 @@ materials:
     href: https://github.com/...
 ```
 
-> ⚠️ Cloudflare Pages는 **파일 하나당 25 MiB** 제한이 있습니다.
+> ⚠️ Cloudflare 정적 자산은 **파일 하나당 25 MiB** 제한이 있습니다.
 > 그보다 큰 자료는 압축하거나, Cloudflare R2로 옮기는 것을 고려하세요.
+> 현재 올라간 자료 중 가장 큰 것이 9.8MB이므로 아직 여유가 있습니다.
 
 ---
 
@@ -187,20 +193,64 @@ draft: false                                # true면 배포 빌드에서 제외
 
 ---
 
+## 강의 슬라이드 만들기
+
+9월 과정 슬라이드는 **코드로 생성**합니다. 수업 노트를 원본으로 삼아
+`scripts/slides/` 아래 일자별 모듈이 pptx를 만들고, 같은 코드에서 목차 문서도 함께 뽑습니다.
+
+```bash
+node scripts/slides/build.mjs        # 7일치 전체
+node scripts/slides/build.mjs 3 4    # 특정 일차만
+npm run slides:pdf                   # pptx → pdf 변환
+```
+
+만들어지는 것:
+
+| 경로 | 내용 |
+| --- | --- |
+| `public/dl/2026-09-dc-server-network/*.pptx` | 강의자료 원본 |
+| `docs/slides/2026-09-day<N>-목차.md` | 장별 제목 + 도식 목록 (자동 생성) |
+
+### 구성
+
+| 파일 | 역할 |
+| --- | --- |
+| `scripts/slides/theme.mjs` | 색·글꼴·레이아웃 헬퍼. 8월 자료와 같은 13.33×7.5인치, 네이비/블루, KoPub돋움체 |
+| `scripts/slides/day1.mjs` … `day7.mjs` | 일자별 슬라이드 내용 |
+| `scripts/slides/build.mjs` | 생성기 + 목차 추출 + 여백 검사 |
+
+### 알아둘 것
+
+- **모든 도식은 파워포인트 네이티브 도형**입니다. 이미지가 아니라서 열어서 색·글자·위치를
+  그대로 편집할 수 있습니다. 사진이 필요하면 직접 넣으세요 (저작권 문제로 넣지 않았습니다).
+- **글꼴은 KoPub돋움체**입니다. 8월 자료와 같은 글꼴이지만, 이 글꼴이 없는 PC에서 열면
+  대체 글꼴로 바뀌어 줄바꿈이 달라질 수 있습니다.
+- 빌드할 때 **아래 여백(푸터·쪽번호 자리)을 침범하는 요소를 자동으로 잡아 경고**합니다.
+  경고가 뜨면 해당 슬라이드의 y 좌표를 조정하거나 내용을 줄이세요.
+- 긴 설명은 슬라이드 대신 **발표자 노트**(`speak()`)에 넣었습니다. PowerPoint 발표자 보기에서 보입니다.
+
+### 슬라이드를 고치고 싶을 때
+
+pptx를 직접 열어 고쳐도 되고, `dayN.mjs` 를 고쳐 다시 생성해도 됩니다.
+다시 생성하면 pptx가 덮어써지므로, **직접 편집한 내용은 사라집니다.**
+계속 코드로 관리할지 이번 한 번만 생성하고 손으로 다듬을지 먼저 정하세요.
+
+---
+
 ## 접근 코드 구조
 
 ### 동작 방식
 
 ```
 수강생이 코드 입력
-   → POST /api/unlock  (Function이 환경변수의 코드와 대조)
+   → POST /api/unlock  (Worker가 환경변수의 코드와 대조)
    → 통과하면 HMAC 서명 쿠키 2개 발급
         lec_<과정슬러그>     HttpOnly — 실제 권한 (서버만 읽음)
         lecpub_<과정슬러그>  일반     — 화면 토글용 (권한 없음)
-   → 이후 /dl/<과정슬러그>/... 요청마다 Function이 서명을 검증
+   → 이후 /dl/<과정슬러그>/... 요청마다 Worker가 서명을 검증
 ```
 
-- 쿠키 유효기간은 **180일** 입니다 (`functions/_shared/auth.ts` 의 `MAX_AGE`)
+- 쿠키 유효기간은 **180일** 입니다 (`shared/auth.ts` 의 `MAX_AGE`)
 - 과정마다 코드가 다르므로 8월 수강생이 9월 자료를 볼 수 없습니다
 - 코드는 저장소가 아니라 **Cloudflare 환경변수**에만 있습니다
 
@@ -242,53 +292,94 @@ npm run gen:code -- 2026-09-dc-server-network
 
 ---
 
-## Cloudflare Pages 배포
+## 배포 (Cloudflare Workers)
 
-### 1. GitHub 저장소 만들기 (private)
+이 사이트는 **Cloudflare Workers + 정적 자산(Static Assets)** 으로 배포됩니다.
+운영 주소는 <https://instructions.sunghoonism.workers.dev> 입니다.
+
+### 구조
+
+정적 페이지는 Cloudflare가 직접 서빙하고, `/dl/*` 와 `/api/*` 만 Worker를 거칩니다.
+`wrangler.jsonc` 의 `run_worker_first` 가 그 경계를 정합니다.
+
+```jsonc
+"assets": {
+  "directory": "./dist",
+  "binding": "ASSETS",
+  "run_worker_first": ["/dl/*", "/api/*"]
+}
+```
+
+> **이 설정을 지우면 자료 게이트가 무력화됩니다.**
+> 기본 동작은 "정적 자산을 Worker보다 먼저 서빙"이라, `run_worker_first` 가 없으면
+> `/dl/*` 파일이 접근 코드 검사 없이 그대로 나갑니다.
+
+### 배포하기
+
+```bash
+npm run deploy          # 빌드 후 wrangler deploy
+```
+
+GitHub 저장소를 연결해 자동 배포(Workers Builds)를 쓴다면 빌드 명령은 `npm run build`,
+배포 명령은 `npx wrangler deploy` 입니다.
+
+**GitHub 저장소는 반드시 private 으로 두세요.** public이면 사이트 게이트와 무관하게
+GitHub에서 강의자료를 그대로 받아갈 수 있습니다.
 
 ```bash
 git init
 git add .
 git commit -m "강의 아카이브 초기 구성"
-gh repo create lecture-archive --private --source=. --push
+gh repo create instructions --private --source=. --push
 ```
 
-### 2. Cloudflare Pages 프로젝트 연결
+### 환경변수 등록
 
-Cloudflare 대시보드 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-
-| 설정 | 값 |
-| --- | --- |
-| Framework preset | Astro |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-
-### 3. 환경변수 등록
-
-**Settings → Variables and Secrets** 에서 추가합니다.
+Cloudflare 대시보드의 해당 Worker → **Settings → Variables and Secrets** 에서 추가합니다.
 `AUTH_SECRET` 과 `CODE_*` 는 **Secret** 타입으로 등록하세요.
 
 ```bash
 npm run gen:code                                # AUTH_SECRET 값 생성
-npm run gen:code -- 2026-08-dc-it-infra         # 과정별 코드 생성
+npm run gen:code -- 2026-09-dc-server-network   # 과정별 코드 생성
 ```
 
-Production과 Preview 환경 모두에 등록해야 미리보기 배포에서도 동작합니다.
+CLI로도 등록할 수 있습니다.
 
-### 4. 사이트 주소 반영
+```bash
+npx wrangler secret put AUTH_SECRET
+npx wrangler secret put CODE_2026_09_DC_SERVER_NETWORK
+```
 
-배포된 주소(또는 연결한 커스텀 도메인)를 `astro.config.mjs` 의 `SITE` 에 적어주세요.
-sitemap과 RSS의 절대 주소에 쓰입니다.
+### 로컬에서 확인
 
-### 참고 — 이 저장소가 Cloudflare에 넘기는 설정
+```bash
+cp .dev.vars.example .dev.vars   # 최초 1회
+npm run cf:dev                   # http://localhost:8788
+```
 
-| 파일 | 역할 |
-| --- | --- |
-| `functions/api/unlock.ts` | 코드 검증 · 쿠키 발급 |
-| `functions/dl/_middleware.ts` | `/dl/*` 요청 접근 검사 |
-| `functions/_shared/auth.ts` | 서명·검증 공통 로직 |
-| `public/_routes.json` | Function을 `/dl/*`, `/api/*` 에서만 실행 (나머지는 순수 정적) |
-| `public/_headers` | 보안 헤더 · 자료 캐시 금지 |
+`.dev.vars` 는 커밋되지 않습니다.
+
+### 사이트 주소
+
+`astro.config.mjs` 의 `SITE` 값이 sitemap과 canonical URL에 쓰입니다.
+커스텀 도메인을 붙이면 이 값도 함께 바꾸세요.
+
+### Cloudflare Pages로 배포하는 경우
+
+`functions/` 디렉터리에 Pages Functions 버전이 함께 들어 있습니다.
+Pages 프로젝트로 배포하면 이쪽이 자동으로 쓰이고, `wrangler.jsonc` 와 `worker/` 는 무시됩니다.
+두 어댑터 모두 `shared/auth.ts` 의 같은 검증 로직을 사용하므로 동작은 동일합니다.
+
+```bash
+npm run pages:dev       # Pages 런타임으로 로컬 확인
+```
+
+| 항목 | Workers (현재) | Pages |
+| --- | --- | --- |
+| 설정 파일 | `wrangler.jsonc` | `public/_routes.json` |
+| 게이트 코드 | `worker/index.ts` | `functions/` |
+| 공통 로직 | `shared/auth.ts` | `shared/auth.ts` |
+| 로컬 실행 | `npm run cf:dev` | `npm run pages:dev` |
 
 ---
 

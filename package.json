@@ -8,10 +8,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "cf:dev": "npm run build && wrangler pages dev dist",
+    "cf:dev": "npm run build && wrangler dev",
     "new:course": "node scripts/new-course.mjs",
     "slides:pdf": "powershell -ExecutionPolicy Bypass -File scripts/pptx-to-pdf.ps1",
-    "gen:code": "node scripts/gen-code.mjs"
+    "gen:code": "node scripts/gen-code.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "pages:dev": "npm run build && wrangler pages dev dist"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.8",
@@ -22,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@tailwindcss/vite": "^4.3.3",
+    "pptxgenjs": "^4.0.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "wrangler": "^4.127.1"

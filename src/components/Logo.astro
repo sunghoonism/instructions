@@ -1,0 +1,25 @@
+---
+/** 강의용 프레젠테이션 보드 아이콘 — 헤더 배지와 파비콘에 함께 씁니다. */
+interface Props {
+  class?: string;
+}
+const { class: className = 'size-4.5' } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.9"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <!-- 보드 -->
+  <rect x="3" y="4" width="18" height="12.5" rx="1.6" />
+  <!-- 보드 위에 그려진 그래프 -->
+  <path d="M7 12.4l3.1-3.4 2.6 2.6L17 7.6" />
+  <!-- 받침대 -->
+  <path d="M12 16.5v2.7M9.2 21.8L12 19.2l2.8 2.6" />
+</svg>

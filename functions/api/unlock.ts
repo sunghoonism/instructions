@@ -7,7 +7,7 @@ import {
   safeEqual,
   setCookieHeaders,
   type Env,
-} from '../_shared/auth';
+} from '../../shared/auth';
 
 interface Context {
   request: Request;

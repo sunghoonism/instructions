@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "instructions",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // 이 경로만 Worker를 먼저 거친다. 나머지 정적 파일은 Cloudflare가 직접 응답한다.
+    "run_worker_first": ["/dl/*", "/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

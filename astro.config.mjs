@@ -5,8 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeTableScroll from './src/lib/rehype-table-scroll.mjs';
 
-// 배포 후 실제 도메인으로 바꾸세요. (sitemap / canonical URL 생성에 사용)
-export const SITE = 'https://lecture-archive.pages.dev';
+// sitemap / canonical URL 생성에 사용됩니다.
+export const SITE = 'https://instructions.sunghoonism.workers.dev';
 
 export default defineConfig({
   site: SITE,

@@ -4,7 +4,7 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
 import { AUTHOR } from '../../consts';
-import { fmtDate } from '../../lib/format';
+import { fmtDate, tagSlug } from '../../lib/format';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('posts');
@@ -54,7 +54,7 @@ const toc = headings.filter((h: { depth: number }) => h.depth === 2);
           p.tags.length > 0 && (
             <div class="mt-4 flex flex-wrap gap-1.5">
               {p.tags.map((tag) => (
-                <a href={`/tags/${encodeURIComponent(tag)}/`} class="transition hover:opacity-70">
+                <a href={`/tags/${encodeURIComponent(tagSlug(tag))}/`} class="transition hover:opacity-70">
                   <Badge tone="brand">{tag}</Badge>
                 </a>
               ))}

@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
-import { fmtDate } from '../../lib/format';
+import { fmtDate, tagSlug } from '../../lib/format';
 
 const isProd = import.meta.env.PROD;
 const posts = (await getCollection('posts', ({ data }) => !isProd || !data.draft)).sort(
@@ -32,7 +32,7 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.lo
       tags.length > 0 && (
         <div class="mt-8 flex flex-wrap gap-2">
           {tags.map((tag) => (
-            <a href={`/tags/${encodeURIComponent(tag)}/`} class="transition hover:opacity-70">
+            <a href={`/tags/${encodeURIComponent(tagSlug(tag))}/`} class="transition hover:opacity-70">
               <Badge>{tag}</Badge>
             </a>
           ))}

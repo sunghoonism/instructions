@@ -1,16 +1,97 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { AUTHOR, AUTHOR_EMAIL, AUTHOR_ROLE } from '../consts';
-import { fmtRange } from '../lib/format';
 
-const courses = (await getCollection('courses')).sort(
-  (a, b) => b.data.startDate.getTime() - a.data.startDate.getTime(),
-);
-const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
+/**
+ * 강의 이력. 최신순으로 직접 관리합니다.
+ * 이 사이트에 과정 페이지가 있는 항목은 course 에 슬러그를 적으면 링크가 걸립니다.
+ */
+const lectures = [
+  {
+    period: '2026.09',
+    title: '데이터센터 서버·네트워크 엔지니어 기초 과정',
+    hours: '7회 (21H)',
+    client: '광주·전남 데이터센터 전문인력 양성 사업',
+    format: '온라인',
+    course: '2026-09-dc-server-network',
+  },
+  {
+    period: '2026.08',
+    title: 'IT서버 인프라 — 인프라 진화와 컨테이너 이해',
+    hours: '2회 (6H)',
+    client: '광주·전남 데이터센터 전문인력 양성 사업',
+    format: '온라인',
+    course: '2026-08-dc-it-infra',
+  },
+  {
+    period: '2025.11',
+    title: '클라우드 네이티브·컴퓨팅 이해 (데이터센터 종사자 서버인프라 과목)',
+    hours: '1회 (4H)',
+    client: '한국IT서비스산업협회',
+    format: '온라인',
+  },
+  {
+    period: '2024.06 ~ 2024.07',
+    title: '날씨 빅데이터 적용 애플리케이션 개발',
+    hours: '12회 (26H)',
+    client: '스마트인재개발원',
+    format: '멘토링 · 온/오프라인',
+  },
+  {
+    period: '2024.04 ~ 2024.05',
+    title: 'IoT 및 AI 실습 과정 (고등학생 대상)',
+    hours: '16회 (64H) × 2개 반',
+    client: '한국IT서비스산업협회',
+    format: '방과 후 · 오프라인',
+  },
+  {
+    period: '2023.08 ~ 2023.11',
+    title: '파이썬 및 데이터 분석 기본 과정 (고등학생 대상)',
+    hours: '20회 (80H)',
+    client: '한국IT서비스산업협회',
+    format: '온라인',
+  },
+  {
+    period: '2021.12',
+    title: '인공지능의 현재와 미래 (교수 대상)',
+    hours: '1회 (2H)',
+    client: '동신대학교 4차산업추진단',
+    format: '초청강연 · 오프라인',
+  },
+  {
+    period: '2021.10 ~ 2021.11',
+    title: 'AI 사운드 애플리케이션 개발',
+    hours: '8회 × 2개 팀',
+    client: '광주인공지능사관학교',
+    format: '멘토링 · 온/오프라인',
+  },
+  {
+    period: '2020.09 ~ 2020.10',
+    title: 'AI 객체 인식 애플리케이션 개발',
+    hours: '8회 × 2개 팀',
+    client: '광주인공지능사관학교',
+    format: '멘토링 · 온라인',
+  },
+  {
+    period: '2017.07',
+    title: '마이크로의료로봇',
+    hours: '1회 (2H)',
+    client: '광주국제로봇산업전',
+    format: '대중강연 · 오프라인',
+  },
+];
+
+const topics = [
+  { area: '인공지능', detail: 'RAG와 AI Agent 기초 / 이미지·사운드·텍스트 데이터 처리와 모델 다루기 / AI의 수학적 기초' },
+  { area: '프로그래밍', detail: '파이썬 — 기초부터 고급까지' },
+  { area: '데이터 분석', detail: '탐색적 데이터 분석과 시각화 (파이썬)' },
+  { area: '서버 · 인프라', detail: 'VM, 도커, 리눅스 Bash 스크립트' },
+  { area: '임베디드', detail: '실시간 이미지 프로세싱을 위한 임베디드 프로그래밍' },
+  { area: '자연과학', detail: '입자물리학과 슈퍼카미오칸데 연구 생활' },
+];
 ---
 
-<Base title="소개" description={`${AUTHOR} — ${AUTHOR_ROLE}`}>
+<Base title="소개" description={`${AUTHOR} — ${AUTHOR_ROLE}. 강의 이력과 다루는 주제.`}>
   <div class="container-page py-14">
     <header>
       <h1 class="text-3xl font-black tracking-tight text-ink-900 sm:text-4xl dark:text-ink-50">소개</h1>
@@ -18,13 +99,29 @@ const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
 
     <div class="prose-lecture mt-8 max-w-3xl">
       <p>
-        데이터센터와 클라우드 인프라를 주제로 강의하고 있습니다. 기관·기업의 의뢰를 받아
-        비정기적으로 진행하며, 온라인 실시간 강의와 오프라인 강의를 모두 맡습니다.
+        안녕하세요. <strong>조성훈</strong>입니다. 현업에서 AI를 개발하고 있습니다.
       </p>
       <p>
-        강의는 도구 사용법을 나열하는 대신, <strong>어떤 문제가 있었고 그것을 풀기 위해 무엇이
-        등장했는지</strong>를 이야기 순서대로 잇는 방식으로 구성합니다. 인과가 잡히면 새 기술이
-        나와도 스스로 위치를 찾을 수 있다고 생각하기 때문입니다.
+        사범대학(과학교육학부)을 졸업하고 입자물리학으로 석사를 마쳤습니다. 중학교 과학교사로 잠깐,
+        대학 연구소에서 이미지 프로세싱과 수치해석으로 한동안 일했고, 이후 기업으로 옮겨
+        영상·사운드 AI, 데이터 아키텍처, DevOps를 거쳐 지금은 RAG와 AI Agent를 다루고 있습니다.
+      </p>
+      <p>
+        강의는 이 경로에서 자연스럽게 이어졌습니다. 가르치는 법을 배운 사람이 현장에서 만든 것을
+        가지고 있으면, 둘을 붙여 설명하는 일이 재미있어집니다. 그래서 주제가 하나로 고정되어 있지
+        않습니다. 고등학생에게 파이썬과 데이터 분석을 가르치기도 하고, 대학 4차산업추진단 교수님들
+        앞에서 인공지능의 방향을 이야기하기도 하고, 데이터센터 종사자에게 서버 인프라와 컨테이너를
+        설명하기도 합니다.
+      </p>
+
+      <h2>강의할 때 지키려는 것</h2>
+      <p>
+        도구의 사용법을 나열하는 대신, <strong>어떤 문제가 있었고 그것을 풀기 위해 무엇이 나왔는지</strong>를
+        순서대로 잇습니다. 인과가 잡히면 새 기술이 등장해도 스스로 자리를 찾을 수 있다고 믿기 때문입니다.
+      </p>
+      <p>
+        그리고 가능하면 <strong>직접 해 보게</strong> 합니다. "컨테이너를 지워도 다시 살아납니다"라는
+        말을 열 번 듣는 것보다, 한 번 지워보고 다시 뜨는 걸 보는 편이 훨씬 오래 남습니다.
       </p>
 
       <h2>이 사이트는</h2>
@@ -42,32 +139,63 @@ const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
         과정 개요와 수업 노트는 누구나 볼 수 있습니다.
       </p>
 
-      <h2>강의 이력</h2>
-      <p>
-        지금까지 {courses.length}개 과정, 총 {totalHours}시간을 진행했습니다.
-      </p>
+      <h2>강의 및 멘토링 가능 분야</h2>
     </div>
 
-    <ul class="mt-6 max-w-3xl divide-y divide-ink-200 border-y border-ink-200 dark:divide-ink-800 dark:border-ink-800">
+    <ul class="mt-6 max-w-3xl space-y-3">
       {
-        courses.map((course) => (
-          <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
-            <span class="w-44 shrink-0 text-sm text-ink-400 dark:text-ink-500">
-              {fmtRange(course.data.startDate, course.data.endDate)}
-            </span>
-            <a
-              href={`/courses/${course.id}/`}
-              class="font-medium text-ink-800 hover:text-brand-700 dark:text-ink-100 dark:hover:text-brand-300"
-            >
-              {course.data.title}
-            </a>
-            <span class="text-sm text-ink-400 dark:text-ink-500">{course.data.totalHours}시간</span>
+        topics.map((t) => (
+          <li class="card flex flex-col gap-1 p-4 sm:flex-row sm:gap-5">
+            <span class="w-28 shrink-0 font-semibold text-ink-900 dark:text-ink-50">{t.area}</span>
+            <span class="text-[0.95rem] leading-relaxed text-ink-600 dark:text-ink-300">{t.detail}</span>
           </li>
         ))
       }
     </ul>
 
-    <div class="prose-lecture mt-12 max-w-3xl">
+    <div class="prose-lecture mt-14 max-w-3xl">
+      <h2>강의 이력</h2>
+    </div>
+
+    <div class="mt-6 max-w-3xl overflow-x-auto">
+      <table class="w-full min-w-max border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b-2 border-ink-300 text-ink-900 dark:border-ink-700 dark:text-ink-100">
+            <th class="py-2.5 pr-6 font-semibold">기간</th>
+            <th class="py-2.5 pr-6 font-semibold">강의 내용</th>
+            <th class="py-2.5 pr-6 font-semibold">시수</th>
+            <th class="py-2.5 pr-6 font-semibold">고객사</th>
+            <th class="py-2.5 font-semibold">형식</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            lectures.map((l) => (
+              <tr class="border-b border-ink-200 align-top dark:border-ink-800">
+                <td class="whitespace-nowrap py-3 pr-6 text-ink-500 dark:text-ink-400">{l.period}</td>
+                <td class="py-3 pr-6 font-medium text-ink-800 dark:text-ink-100">
+                  {l.course ? (
+                    <a
+                      href={`/courses/${l.course}/`}
+                      class="text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600 dark:text-brand-300 dark:decoration-brand-700"
+                    >
+                      {l.title}
+                    </a>
+                  ) : (
+                    l.title
+                  )}
+                </td>
+                <td class="whitespace-nowrap py-3 pr-6 text-ink-600 dark:text-ink-300">{l.hours}</td>
+                <td class="py-3 pr-6 text-ink-600 dark:text-ink-300">{l.client}</td>
+                <td class="whitespace-nowrap py-3 text-ink-500 dark:text-ink-400">{l.format}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose-lecture mt-14 max-w-3xl">
       <h2>강의 문의</h2>
       <p>
         출강 문의는 <a href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a> 로 보내주세요.

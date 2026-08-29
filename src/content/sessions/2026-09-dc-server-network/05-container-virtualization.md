@@ -35,7 +35,13 @@ outline:
       - 컨테이너가 수백 개가 되면 생기는 문제
       - 자가 치유·부하 분산·무중단 배포
       - Docker에서 Kubernetes로 — 다음 단계 예고
-materials: []
+materials:
+  - label: 6일차 (9/10) — 컨테이너·가상화와 오케스트레이션
+    file: 2026-09-dc-server-network/260910_데이터센터-서버네트워크-기초_6일차.pptx
+    preview: 2026-09-dc-server-network/260910_데이터센터-서버네트워크-기초_6일차.pdf
+    kind: pptx
+    size: 0.6 MB
+    note: 전체 28장. 모든 도식은 편집 가능한 파워포인트 도형입니다.
 ---
 
 > 이 모듈의 강의자료는 교육 진행에 맞춰 순차적으로 올라갑니다.

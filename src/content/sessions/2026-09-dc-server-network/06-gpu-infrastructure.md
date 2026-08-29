@@ -35,7 +35,13 @@ outline:
       - 스케줄러의 GPU 자원 할당 방식
       - DCGM Exporter + Prometheus + Grafana 구성 개요
       - 무엇을 알람으로 잡아야 하는가
-materials: []
+materials:
+  - label: 7일차 (9/11) — GPU 인프라와 과정 전체 정리
+    file: 2026-09-dc-server-network/260911_데이터센터-서버네트워크-기초_7일차.pptx
+    preview: 2026-09-dc-server-network/260911_데이터센터-서버네트워크-기초_7일차.pdf
+    kind: pptx
+    size: 0.7 MB
+    note: 전체 31장. 모든 도식은 편집 가능한 파워포인트 도형입니다.
 ---
 
 > 이 모듈의 강의자료는 교육 진행에 맞춰 순차적으로 올라갑니다.

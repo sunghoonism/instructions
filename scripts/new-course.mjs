@@ -114,7 +114,7 @@ const suggestion = `${slug.slice(0, 7).replace(/-/g, '')}-${randomBytes(4).toStr
 
 console.log('');
 console.log('─'.repeat(64));
-console.log('Cloudflare Pages > Settings > Environment variables 에 추가하세요:');
+console.log('Cloudflare 대시보드 > 이 Worker > Settings > Variables and Secrets 에 추가하세요:');
 console.log(`  ${envKey} = ${suggestion}`);
 console.log('');
 console.log('이 값이 수강생에게 안내할 접근 코드입니다. 원하는 값으로 바꿔도 됩니다.');

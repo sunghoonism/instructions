@@ -30,7 +30,13 @@ outline:
       - 네트워크 토폴로지 — Leaf-Spine 개요
       - 서버 폼팩터 — 랙마운트, 블레이드, GPU 서버
       - 이중화의 원칙 — 단일 장애점(SPOF) 제거
-materials: []
+materials:
+  - label: 1일차 (9/3) — 컴퓨터 시스템과 운영체제, 그리고 데이터센터
+    file: 2026-09-dc-server-network/260903_데이터센터-서버네트워크-기초_1일차.pptx
+    preview: 2026-09-dc-server-network/260903_데이터센터-서버네트워크-기초_1일차.pdf
+    kind: pptx
+    size: 0.9 MB
+    note: 전체 41장. 모든 도식은 편집 가능한 파워포인트 도형입니다.
 ---
 
 > 이 모듈의 강의자료는 교육 진행에 맞춰 순차적으로 올라갑니다.

@@ -35,7 +35,13 @@ outline:
       - 시그널과 kill
       - systemd — start / stop / enable / status
       - 로그 확인 — journalctl과 /var/log
-materials: []
+materials:
+  - label: 2일차 (9/4) — 리눅스 서버 설치·접속·명령어
+    file: 2026-09-dc-server-network/260904_데이터센터-서버네트워크-기초_2일차.pptx
+    preview: 2026-09-dc-server-network/260904_데이터센터-서버네트워크-기초_2일차.pdf
+    kind: pptx
+    size: 0.5 MB
+    note: 전체 24장. 모든 도식은 편집 가능한 파워포인트 도형입니다.
 ---
 
 > 이 모듈의 강의자료는 교육 진행에 맞춰 순차적으로 올라갑니다.

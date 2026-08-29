@@ -41,3 +41,17 @@ export function envKeyFor(slug: string) {
 export function dlPath(file: string) {
   return '/dl/' + file.replace(/^\/+/, '');
 }
+
+/**
+ * 태그를 URL에 넣을 수 있는 형태로 바꿉니다.
+ * "TCP/IP" 처럼 슬래시가 든 태그가 경로를 쪼개지 않도록 치환합니다.
+ * 한글은 그대로 두고 브라우저/빌드 단계의 인코딩에 맡깁니다.
+ */
+export function tagSlug(tag: string) {
+  return tag
+    .trim()
+    .replace(/[\\/?#%]+/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '');
+}
