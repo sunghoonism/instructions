@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/* 클래스 기반 다크모드 토글 (기본 prefers-color-scheme + .dark 오버라이드) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", "D2Coding", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --color-ink-50: #f6f7f9;
+  --color-ink-100: #eceef2;
+  --color-ink-200: #d5d9e2;
+  --color-ink-300: #b0b7c6;
+  --color-ink-400: #848ea4;
+  --color-ink-500: #647089;
+  --color-ink-600: #4e586e;
+  --color-ink-700: #40485a;
+  --color-ink-800: #373d4c;
+  --color-ink-900: #1f2430;
+  --color-ink-950: #131722;
+
+  --color-brand-50: #edfcf7;
+  --color-brand-100: #d3f8ea;
+  --color-brand-200: #aaefd8;
+  --color-brand-300: #72e0c2;
+  --color-brand-400: #3ac9a7;
+  --color-brand-500: #16ae8e;
+  --color-brand-600: #0b8c74;
+  --color-brand-700: #0b705f;
+  --color-brand-800: #0d594d;
+  --color-brand-900: #0d4a41;
+  --color-brand-950: #022a26;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white text-ink-900 antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .dark body {
+    @apply bg-ink-950 text-ink-100;
+  }
+  ::selection {
+    @apply bg-brand-200 text-ink-950;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-5xl px-5 sm:px-6 lg:px-8;
+}
+
+@utility card {
+  @apply rounded-xl border border-ink-200/80 bg-white transition-colors;
+}
+.dark .card {
+  @apply border-ink-800 bg-ink-900/60;
+}
+
+/* ── 본문(마크다운) 타이포그래피 ─────────────────────────── */
+.prose-lecture {
+  @apply text-[1.0625rem] leading-[1.85] text-ink-700;
+}
+.dark .prose-lecture {
+  @apply text-ink-300;
+}
+.prose-lecture > * + * {
+  @apply mt-5;
+}
+.prose-lecture h2 {
+  @apply mt-14 scroll-mt-24 border-b border-ink-200 pb-2 text-2xl font-bold tracking-tight text-ink-900;
+}
+.dark .prose-lecture h2 {
+  @apply border-ink-800 text-ink-50;
+}
+.prose-lecture h3 {
+  @apply mt-10 scroll-mt-24 text-lg font-bold text-ink-900;
+}
+.dark .prose-lecture h3 {
+  @apply text-ink-100;
+}
+.prose-lecture h4 {
+  @apply mt-8 font-semibold text-ink-900;
+}
+.dark .prose-lecture h4 {
+  @apply text-ink-100;
+}
+.prose-lecture p {
+  @apply my-5;
+}
+.prose-lecture strong {
+  @apply font-semibold text-ink-900;
+}
+.dark .prose-lecture strong {
+  @apply text-ink-50;
+}
+.prose-lecture a {
+  @apply font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600;
+}
+.dark .prose-lecture a {
+  @apply text-brand-300 decoration-brand-700 hover:decoration-brand-400;
+}
+.prose-lecture ul {
+  @apply my-5 list-disc space-y-2 pl-6 marker:text-brand-500;
+}
+.prose-lecture ol {
+  @apply my-5 list-decimal space-y-2 pl-6 marker:text-ink-400;
+}
+.prose-lecture li > ul,
+.prose-lecture li > ol {
+  @apply my-2;
+}
+.prose-lecture blockquote {
+  @apply my-6 rounded-r-lg border-l-4 border-brand-400 bg-brand-50/60 px-5 py-3 text-ink-700;
+}
+.dark .prose-lecture blockquote {
+  @apply border-brand-600 bg-brand-950/40 text-ink-300;
+}
+.prose-lecture code:not(pre code) {
+  @apply rounded-md border border-ink-200 bg-ink-100 px-1.5 py-0.5 font-mono text-[0.85em] text-ink-800;
+}
+.dark .prose-lecture code:not(pre code) {
+  @apply border-ink-800 bg-ink-900 text-brand-200;
+}
+.prose-lecture pre {
+  @apply my-6 overflow-x-auto rounded-xl border border-ink-200 p-4 text-[0.9rem] leading-relaxed;
+}
+.dark .prose-lecture pre {
+  @apply border-ink-800;
+}
+.prose-lecture hr {
+  @apply my-12 border-ink-200;
+}
+.dark .prose-lecture hr {
+  @apply border-ink-800;
+}
+.prose-lecture img {
+  @apply my-6 max-w-full rounded-xl border border-ink-200;
+}
+.dark .prose-lecture img {
+  @apply border-ink-800;
+}
+.prose-lecture table {
+  @apply my-6 w-full border-collapse text-left text-[0.95rem];
+}
+.prose-lecture thead th {
+  @apply border-b-2 border-ink-300 px-3 py-2 font-semibold text-ink-900;
+}
+.dark .prose-lecture thead th {
+  @apply border-ink-700 text-ink-100;
+}
+.prose-lecture td {
+  @apply border-b border-ink-200 px-3 py-2 align-top;
+}
+.dark .prose-lecture td {
+  @apply border-ink-800;
+}
+/* 넓은 표는 페이지가 아니라 자기 컨테이너가 스크롤되도록 */
+.prose-lecture .table-scroll {
+  @apply my-6 w-full overflow-x-auto;
+  scrollbar-width: thin;
+}
+.prose-lecture .table-scroll > table {
+  @apply my-0 min-w-max;
+}
+.prose-lecture th,
+.prose-lecture td {
+  @apply whitespace-normal;
+}
+
+/* Shiki 듀얼 테마 */
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

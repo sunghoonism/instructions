@@ -1,0 +1,157 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Badge from '../../../components/Badge.astro';
+import MaterialGate from '../../../components/MaterialGate.astro';
+import type { GateMaterial } from '../../../components/MaterialGate.astro';
+import { MODE_LABEL, STATUS_LABEL } from '../../../consts';
+import { fmtDate, fmtRange, fmtShort } from '../../../lib/format';
+
+export const getStaticPaths = (async () => {
+  const courses = await getCollection('courses');
+  return courses.map((course) => ({ params: { course: course.id }, props: { course } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { course } = Astro.props;
+const d = course.data;
+const { Content } = await render(course);
+
+const isProd = import.meta.env.PROD;
+const sessions = (await getCollection('sessions', ({ data }) => data.course.id === course.id)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (
+  await getCollection('posts', ({ data }) => data.course?.id === course.id && (!isProd || !data.draft))
+).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime());
+
+const unitLabel = (n: number) => (d.sessionUnit === 'module' ? `모듈 ${n}` : `${n}일차`);
+
+const materials: GateMaterial[] = sessions.flatMap((s) =>
+  s.data.materials.map((m) => ({ ...m, context: unitLabel(s.data.order) })),
+);
+
+const statusTone = d.status === 'upcoming' ? 'amber' : d.status === 'ongoing' ? 'brand' : 'neutral';
+const facts = [
+  ['교육 기간', fmtRange(d.startDate, d.endDate)],
+  ['교육 시간', d.timeRange ? `${d.timeRange} (총 ${d.totalHours}시간 / ${d.days}일)` : `총 ${d.totalHours}시간`],
+  ['진행 방식', d.venue ? `${MODE_LABEL[d.mode]} — ${d.venue}` : MODE_LABEL[d.mode]],
+  ['교육 대상', d.audience],
+  ['주관', d.program],
+].filter((row): row is [string, string] => Boolean(row[1]));
+---
+
+<Base title={d.title} description={d.summary}>
+  <div class="border-b border-ink-200 bg-ink-50/60 dark:border-ink-800 dark:bg-ink-900/30">
+    <div class="container-page py-12">
+      <a href="/courses/" class="text-sm font-medium text-ink-500 hover:text-brand-700 dark:text-ink-400 dark:hover:text-brand-300">
+        ← 교육 과정
+      </a>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2">
+        <Badge tone={statusTone} size="md">{STATUS_LABEL[d.status]}</Badge>
+        <Badge size="md">{MODE_LABEL[d.mode]}</Badge>
+        {d.tags.map((tag) => <Badge tone="brand">{tag}</Badge>)}
+      </div>
+
+      <h1 class="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-4xl dark:text-ink-50">
+        {d.title}
+      </h1>
+      {d.subtitle && <p class="mt-2 text-lg text-ink-500 dark:text-ink-400">{d.subtitle}</p>}
+      <p class="mt-5 max-w-3xl leading-relaxed text-ink-600 dark:text-ink-300">{d.summary}</p>
+
+      <dl class="mt-8 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+        {
+          facts.map(([label, value]) => (
+            <div class="flex gap-3">
+              <dt class="w-20 shrink-0 text-ink-400 dark:text-ink-500">{label}</dt>
+              <dd class="font-medium text-ink-800 dark:text-ink-100">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+
+  <div class="container-page py-14">
+    <div class="prose-lecture max-w-3xl">
+      <Content />
+    </div>
+
+    {
+      sessions.length > 0 && (
+        <section class="mt-16">
+          <h2 class="text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50">
+            {d.sessionUnit === 'module' ? '모듈별 커리큘럼' : '회차별 커리큘럼'}
+          </h2>
+          <ol class="mt-5 space-y-4">
+            {sessions.map((s) => (
+              <li>
+                <a
+                  href={`/courses/${course.id}/${s.id.split('/').pop()}/`}
+                  class="card group flex gap-5 p-5 hover:border-brand-400 dark:hover:border-brand-700"
+                >
+                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-100 text-sm font-black text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+                    {s.data.order}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-400 dark:text-ink-500">
+                      <span>{unitLabel(s.data.order)}</span>
+                      {s.data.date && <span>{fmtShort(s.data.date)}</span>}
+                      <span>{s.data.hours}시간</span>
+                      {s.data.materials.length > 0 && (
+                        <span class="text-brand-700 dark:text-brand-400">자료 {s.data.materials.length}건</span>
+                      )}
+                    </div>
+                    <h3 class="mt-1 font-bold text-ink-900 group-hover:text-brand-700 dark:text-ink-50 dark:group-hover:text-brand-300">
+                      {s.data.title}
+                    </h3>
+                    {s.data.summary && (
+                      <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+                        {s.data.summary}
+                      </p>
+                    )}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <div class="mt-16">
+      <MaterialGate courseId={course.id} gated={d.gated} materials={materials} />
+    </div>
+
+    {
+      posts.length > 0 && (
+        <section class="mt-16">
+          <h2 class="text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50">수업 노트</h2>
+          <ul class="mt-5 divide-y divide-ink-200 border-y border-ink-200 dark:divide-ink-800 dark:border-ink-800">
+            {posts.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`} class="group block py-5">
+                  <time
+                    datetime={post.data.publishedAt.toISOString()}
+                    class="text-xs text-ink-400 dark:text-ink-500"
+                  >
+                    {fmtDate(post.data.publishedAt)}
+                  </time>
+                  <h3 class="mt-1 font-bold text-ink-900 group-hover:text-brand-700 dark:text-ink-50 dark:group-hover:text-brand-300">
+                    {post.data.title}
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+                    {post.data.summary}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>

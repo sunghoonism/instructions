@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CourseCard from '../../components/CourseCard.astro';
+
+const isProd = import.meta.env.PROD;
+const courses = (await getCollection('courses', ({ data }) => !isProd || !data.draft)).sort(
+  (a, b) => b.data.startDate.getTime() - a.data.startDate.getTime(),
+);
+const sessions = await getCollection('sessions');
+const posts = await getCollection('posts', ({ data }) => !isProd || !data.draft);
+
+const years = [...new Set(courses.map((c) => c.data.startDate.getUTCFullYear()))].sort((a, b) => b - a);
+---
+
+<Base title="교육 과정" description="지금까지 진행한 교육 과정의 개요와 커리큘럼입니다.">
+  <div class="container-page py-14">
+    <header>
+      <h1 class="text-3xl font-black tracking-tight text-ink-900 sm:text-4xl dark:text-ink-50">교육 과정</h1>
+      <p class="mt-3 max-w-2xl text-ify text-ink-600 dark:text-ink-300">
+        의뢰받아 진행한 교육을 과정 단위로 정리했습니다. 각 과정 안에 회차별 커리큘럼과 강의자료, 수업 노트가 들어 있습니다.
+      </p>
+    </header>
+
+    {
+      years.map((year) => (
+        <section class="mt-14">
+          <h2 class="flex items-center gap-4 text-sm font-bold tracking-widest text-ink-400 dark:text-ink-500">
+            {year}
+            <span class="h-px flex-1 bg-ink-200 dark:bg-ink-800" />
+          </h2>
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            {courses
+              .filter((c) => c.data.startDate.getUTCFullYear() === year)
+              .map((course) => (
+                <CourseCard
+                  course={course}
+                  sessionCount={sessions.filter((s) => s.data.course.id === course.id).length}
+                  postCount={posts.filter((p) => p.data.course?.id === course.id).length}
+                />
+              ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      courses.length === 0 && (
+        <p class="mt-10 rounded-xl border border-dashed border-ink-300 px-5 py-12 text-center text-ink-500 dark:border-ink-700 dark:text-ink-400">
+          아직 등록된 과정이 없습니다.
+        </p>
+      )
+    }
+  </div>
+</Base>

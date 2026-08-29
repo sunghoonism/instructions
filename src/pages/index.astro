@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CourseCard from '../components/CourseCard.astro';
+import Badge from '../components/Badge.astro';
+import { AUTHOR, AUTHOR_ROLE } from '../consts';
+import { fmtDate } from '../lib/format';
+
+const isProd = import.meta.env.PROD;
+
+const courses = (await getCollection('courses', ({ data }) => !isProd || !data.draft)).sort(
+  (a, b) => b.data.startDate.getTime() - a.data.startDate.getTime(),
+);
+const sessions = await getCollection('sessions');
+const posts = (await getCollection('posts', ({ data }) => !isProd || !data.draft)).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+
+const countFor = (id: string) => ({
+  sessionCount: sessions.filter((s) => s.data.course.id === id).length,
+  postCount: posts.filter((p) => p.data.course?.id === id).length,
+});
+
+const upcoming = courses.filter((c) => c.data.status !== 'completed');
+const recent = courses.filter((c) => c.data.status === 'completed').slice(0, 4);
+const latestPosts = posts.slice(0, 4);
+
+const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
+---
+
+<Base>
+  <section class="border-b border-ink-200 bg-gradient-to-b from-brand-50/60 to-transparent dark:border-ink-800 dark:from-brand-950/25">
+    <div class="container-page py-16 sm:py-24">
+      <p class="text-sm font-semibold tracking-wide text-brand-700 dark:text-brand-400">
+        {AUTHOR} · {AUTHOR_ROLE}
+      </p>
+      <h1 class="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-5xl dark:text-ink-50">
+        강의에서 다룬 내용을,<br class="hidden sm:block" /> 수업이 끝난 뒤에도 다시 볼 수 있게
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-600 dark:text-ink-300">
+        데이터센터·클라우드 인프라 교육의 과정 개요와 커리큘럼, 회차별 강의자료, 그리고 수업에서 말로 설명한 내용을
+        글로 정리해 두는 공간입니다.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <a
+          href="/courses/"
+          class="rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
+        >
+          교육 과정 보기
+        </a>
+        <a
+          href="/posts/"
+          class="rounded-lg border border-ink-300 px-5 py-3 text-sm font-semibold text-ink-700 transition hover:border-ink-400 dark:border-ink-700 dark:text-ink-200 dark:hover:border-ink-600"
+        >
+          수업 노트 읽기
+        </a>
+      </div>
+
+      <dl class="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+        <div>
+          <dt class="text-ink-500 dark:text-ink-400">개설 과정</dt>
+          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{courses.length}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-500 dark:text-ink-400">누적 강의 시수</dt>
+          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{totalHours}시간</dd>
+        </div>
+        <div>
+          <dt class="text-ink-500 dark:text-ink-400">수업 노트</dt>
+          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{posts.length}편</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  {
+    upcoming.length > 0 && (
+      <section class="container-page py-16">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">진행 예정 · 진행 중</h2>
+        </div>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
+          {upcoming.map((course) => (
+            <CourseCard course={course} {...countFor(course.id)} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    recent.length > 0 && (
+      <section class="container-page py-4 pb-16">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">지난 과정</h2>
+          <a href="/courses/" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">
+            전체 보기 →
+          </a>
+        </div>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
+          {recent.map((course) => (
+            <CourseCard course={course} {...countFor(course.id)} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    latestPosts.length > 0 && (
+      <section class="container-page pb-20">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">최근 수업 노트</h2>
+          <a href="/posts/" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">
+            전체 보기 →
+          </a>
+        </div>
+        <ul class="mt-6 divide-y divide-ink-200 border-y border-ink-200 dark:divide-ink-800 dark:border-ink-800">
+          {latestPosts.map((post) => (
+            <li>
+              <a href={`/posts/${post.id}/`} class="group block py-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-ink-400 dark:text-ink-500">
+                  <time datetime={post.data.publishedAt.toISOString()}>{fmtDate(post.data.publishedAt)}</time>
+                  {post.data.tags.slice(0, 3).map((tag) => (
+                    <Badge>{tag}</Badge>
+                  ))}
+                </div>
+                <h3 class="mt-2 text-lg font-bold text-ink-900 group-hover:text-brand-700 dark:text-ink-50 dark:group-hover:text-brand-300">
+                  {post.data.title}
+                </h3>
+                <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+                  {post.data.summary}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

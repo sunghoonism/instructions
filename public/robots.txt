@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dl/
+Disallow: /unlock
+
+Sitemap: /sitemap-index.xml

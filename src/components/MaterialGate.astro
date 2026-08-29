@@ -1,0 +1,228 @@
+---
+import { KIND_LABEL } from '../consts';
+import { dlPath } from '../lib/format';
+
+export interface GateMaterial {
+  label: string;
+  file?: string;
+  preview?: string;
+  href?: string;
+  kind: 'pptx' | 'pdf' | 'zip' | 'code' | 'link';
+  size?: string;
+  note?: string;
+  /** "1일차" 처럼 어느 회차 자료인지 표시할 때 */
+  context?: string;
+}
+
+interface Props {
+  courseId: string;
+  gated?: boolean;
+  materials: GateMaterial[];
+  heading?: string;
+}
+
+const { courseId, gated = true, materials, heading = '강의자료' } = Astro.props;
+---
+
+<section data-gate={courseId} data-gated={gated ? 'true' : 'false'} class="scroll-mt-24" id="materials">
+  <h2 class="text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50">{heading}</h2>
+
+  {
+    materials.length === 0 ? (
+      <p class="mt-4 rounded-xl border border-dashed border-ink-300 px-5 py-8 text-center text-sm text-ink-500 dark:border-ink-700 dark:text-ink-400">
+        아직 등록된 자료가 없습니다.
+      </p>
+    ) : (
+      <>
+        <div data-gate-locked hidden={!gated} class="card mt-4 p-6">
+          <div class="flex items-start gap-4">
+            <span class="mt-0.5 grid size-10 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold text-ink-900 dark:text-ink-50">수강생 전용 자료입니다</p>
+              <p class="mt-1 text-sm leading-relaxed text-ink-500 dark:text-ink-400">
+                교육 중 안내받은 접근 코드를 입력하면 이 과정의 자료 {materials.length}건을 열람·내려받을 수 있습니다.
+                코드는 이 브라우저에 저장되어 다음 방문 때 다시 입력하지 않아도 됩니다.
+              </p>
+
+              <form data-gate-form class="mt-4 flex flex-col gap-2 sm:flex-row">
+                <label class="sr-only" for={`code-${courseId}`}>접근 코드</label>
+                <input
+                  id={`code-${courseId}`}
+                  name="code"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="접근 코드 입력"
+                  required
+                  class="w-full rounded-lg border border-ink-300 bg-white px-3.5 py-2.5 font-mono text-sm text-ink-900 placeholder:font-sans placeholder:text-ink-400 focus:border-brand-500 focus:outline-none sm:max-w-xs dark:border-ink-700 dark:bg-ink-950 dark:text-ink-50"
+                />
+                <button
+                  type="submit"
+                  class="shrink-0 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+                >
+                  잠금 해제
+                </button>
+              </form>
+              <p data-gate-msg role="status" class="mt-2 text-sm text-red-600 empty:mt-0 dark:text-red-400" />
+            </div>
+          </div>
+        </div>
+
+        <div data-gate-open hidden={gated} class="mt-4">
+          <ul class="space-y-3">
+            {materials.map((m) => (
+              <li class="card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span class="rounded-md bg-brand-100 px-2 py-0.5 font-mono text-[0.7rem] font-bold tracking-wide text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+                    {KIND_LABEL[m.kind]}
+                  </span>
+                  <span class="font-semibold text-ink-900 dark:text-ink-50">{m.label}</span>
+                  {m.context && <span class="text-xs text-ink-400 dark:text-ink-500">{m.context}</span>}
+                  {m.size && <span class="text-xs text-ink-400 dark:text-ink-500">{m.size}</span>}
+
+                  <div class="ml-auto flex items-center gap-2">
+                    {m.preview && (
+                      <button
+                        type="button"
+                        data-preview={dlPath(m.preview)}
+                        class="rounded-lg border border-ink-300 px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:border-brand-400 hover:text-brand-700 dark:border-ink-700 dark:text-ink-200 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                      >
+                        미리보기
+                      </button>
+                    )}
+                    {m.file && (
+                      <a
+                        href={dlPath(m.file)}
+                        download
+                        class="rounded-lg bg-ink-900 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-ink-700 dark:bg-ink-100 dark:text-ink-900 dark:hover:bg-white"
+                      >
+                        내려받기
+                      </a>
+                    )}
+                    {m.kind === 'link' && m.href && (
+                      <a
+                        href={m.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        class="rounded-lg bg-ink-900 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-ink-700 dark:bg-ink-100 dark:text-ink-900"
+                      >
+                        열기
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {m.note && <p class="mt-2 text-sm text-ink-500 dark:text-ink-400">{m.note}</p>}
+                <div data-preview-slot class="empty:hidden" />
+              </li>
+            ))}
+          </ul>
+
+          {gated && (
+            <button
+              type="button"
+              data-gate-lock
+              class="mt-4 text-xs text-ink-400 underline underline-offset-4 hover:text-ink-600 dark:text-ink-500 dark:hover:text-ink-300"
+            >
+              이 브라우저에서 잠금 다시 걸기
+            </button>
+          )}
+        </div>
+      </>
+    )
+  }
+</section>
+
+<script>
+  const DEV_HINT = '로컬 개발 서버에는 잠금 해제 API가 없습니다. npm run cf:dev 로 확인하세요.';
+
+  function hasHint(slug: string) {
+    return document.cookie.split('; ').some((c) => c === `lecpub_${slug}=1`);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((root) => {
+    const slug = root.dataset.gate!;
+    if (root.dataset.gated !== 'true') return;
+
+    const locked = root.querySelector<HTMLElement>('[data-gate-locked]');
+    const open = root.querySelector<HTMLElement>('[data-gate-open]');
+    const msg = root.querySelector<HTMLElement>('[data-gate-msg]');
+    if (!locked || !open) return;
+
+    const sync = () => {
+      const unlocked = hasHint(slug);
+      locked.hidden = unlocked;
+      open.hidden = !unlocked;
+    };
+    sync();
+
+    root.querySelector<HTMLFormElement>('[data-gate-form]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget as HTMLFormElement;
+      const button = form.querySelector('button')!;
+      const code = (form.elements.namedItem('code') as HTMLInputElement).value.trim();
+      if (!code) return;
+
+      button.disabled = true;
+      if (msg) msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ course: slug, code }),
+        });
+
+        if (res.ok) {
+          sync();
+          return;
+        }
+        if (msg) {
+          msg.textContent =
+            res.status === 401
+              ? '접근 코드가 올바르지 않습니다. 교육 중 안내받은 코드를 확인해 주세요.'
+              : res.status === 404 || res.status === 405
+                ? DEV_HINT
+                : `잠금 해제에 실패했습니다. (오류 ${res.status})`;
+        }
+      } catch {
+        if (msg) msg.textContent = '네트워크 오류로 잠금 해제에 실패했습니다.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-gate-lock]')?.addEventListener('click', () => {
+      document.cookie = `lecpub_${slug}=; Max-Age=0; Path=/`;
+      void fetch('/api/unlock', { method: 'DELETE' }).catch(() => {});
+      sync();
+    });
+  });
+
+  // PDF 미리보기 토글
+  document.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = btn.closest('li')?.querySelector<HTMLElement>('[data-preview-slot]');
+      if (!slot) return;
+
+      if (slot.firstChild) {
+        slot.replaceChildren();
+        btn.textContent = '미리보기';
+        return;
+      }
+      const frame = document.createElement('iframe');
+      frame.src = btn.dataset.preview!;
+      frame.title = '강의자료 미리보기';
+      frame.loading = 'lazy';
+      frame.className =
+        'mt-4 h-[70vh] max-h-[720px] w-full rounded-lg border border-ink-200 bg-ink-50 dark:border-ink-800 dark:bg-ink-900';
+      slot.append(frame);
+      btn.textContent = '접기';
+    });
+  });
+</script>

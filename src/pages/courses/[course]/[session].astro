@@ -1,0 +1,219 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import MaterialGate from '../../../components/MaterialGate.astro';
+import { fmtDate } from '../../../lib/format';
+
+export const getStaticPaths = (async () => {
+  const sessions = await getCollection('sessions');
+  return sessions.map((session) => ({
+    params: { course: session.data.course.id, session: session.id.split('/').pop()! },
+    props: { session },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { session } = Astro.props;
+const s = session.data;
+const { Content } = await render(session);
+
+const course = await getEntry('courses', s.course.id);
+const cd = course!.data;
+const unitLabel = (n: number) => (cd.sessionUnit === 'module' ? `모듈 ${n}` : `${n}일차`);
+
+const siblings = (await getCollection('sessions', ({ data }) => data.course.id === s.course.id)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const idx = siblings.findIndex((x) => x.id === session.id);
+const prev = siblings[idx - 1];
+const next = siblings[idx + 1];
+
+const isProd = import.meta.env.PROD;
+const posts = (
+  await getCollection('posts', ({ data }) => data.session?.id === session.id && (!isProd || !data.draft))
+).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime());
+
+const meta = [
+  s.date ? fmtDate(s.date) : null,
+  s.timeRange,
+  `${s.hours}시간`,
+].filter(Boolean) as string[];
+---
+
+<Base title={`${unitLabel(s.order)} · ${s.title}`} description={s.summary ?? cd.summary}>
+  <div class="border-b border-ink-200 bg-ink-50/60 dark:border-ink-800 dark:bg-ink-900/30">
+    <div class="container-page py-12">
+      <a
+        href={`/courses/${course!.id}/`}
+        class="text-sm font-medium text-ink-500 hover:text-brand-700 dark:text-ink-400 dark:hover:text-brand-300"
+      >
+        ← {cd.title}
+      </a>
+
+      <p class="mt-5 text-sm font-bold tracking-wide text-brand-700 dark:text-brand-400">
+        {unitLabel(s.order)}
+      </p>
+      <h1 class="mt-2 max-w-3xl text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-4xl dark:text-ink-50">
+        {s.title}
+      </h1>
+
+      <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-500 dark:text-ink-400">
+        {meta.map((m) => <span>{m}</span>)}
+      </p>
+
+      {s.summary && <p class="mt-5 max-w-3xl leading-relaxed text-ink-600 dark:text-ink-300">{s.summary}</p>}
+    </div>
+  </div>
+
+  <div class="container-page py-14">
+    <div class="grid gap-14 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div class="min-w-0">
+        {
+          s.objectives.length > 0 && (
+            <section class="card p-6">
+              <h2 class="text-sm font-bold tracking-wide text-ink-400 dark:text-ink-500">학습 목표</h2>
+              <ul class="mt-4 space-y-2.5">
+                {s.objectives.map((o) => (
+                  <li class="flex gap-3 text-[0.95rem] leading-relaxed text-ink-700 dark:text-ink-200">
+                    <svg
+                      class="mt-1.5 size-3.5 shrink-0 text-brand-500"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      aria-hidden="true"
+                    >
+                      <path d="m3 8.5 3.2 3.2L13 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          s.outline.length > 0 && (
+            <section class="mt-12">
+              <h2 class="text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50">세부 목차</h2>
+              <ol class="mt-5 space-y-6">
+                {s.outline.map((group, i) => (
+                  <li class="border-l-2 border-ink-200 pl-5 dark:border-ink-800">
+                    <h3 class="font-bold text-ink-900 dark:text-ink-50">
+                      <span class="mr-2 font-mono text-sm text-brand-600 dark:text-brand-400">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {group.title}
+                    </h3>
+                    {group.items.length > 0 && (
+                      <ul class="mt-2.5 space-y-1.5 text-[0.95rem] leading-relaxed text-ink-600 dark:text-ink-300">
+                        {group.items.map((item) => (
+                          <li class="before:mr-2 before:text-ink-300 before:content-['—'] dark:before:text-ink-600">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+
+        <div class="prose-lecture mt-12 max-w-none">
+          <Content />
+        </div>
+
+        <div class="mt-14">
+          <MaterialGate
+            courseId={course!.id}
+            gated={cd.gated}
+            materials={s.materials}
+            heading="이 회차의 강의자료"
+          />
+        </div>
+
+        {
+          posts.length > 0 && (
+            <section class="mt-14">
+              <h2 class="text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50">이 회차의 수업 노트</h2>
+              <ul class="mt-4 space-y-3">
+                {posts.map((post) => (
+                  <li>
+                    <a
+                      href={`/posts/${post.id}/`}
+                      class="card group block p-5 hover:border-brand-400 dark:hover:border-brand-700"
+                    >
+                      <h3 class="font-bold text-ink-900 group-hover:text-brand-700 dark:text-ink-50 dark:group-hover:text-brand-300">
+                        {post.data.title}
+                      </h3>
+                      <p class="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">{post.data.summary}</p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <nav class="mt-16 flex flex-col gap-3 border-t border-ink-200 pt-6 sm:flex-row sm:justify-between dark:border-ink-800">
+          {
+            prev ? (
+              <a
+                href={`/courses/${course!.id}/${prev.id.split('/').pop()}/`}
+                class="text-sm text-ink-500 hover:text-brand-700 dark:text-ink-400 dark:hover:text-brand-300"
+              >
+                ← {unitLabel(prev.data.order)} · {prev.data.title}
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next && (
+              <a
+                href={`/courses/${course!.id}/${next.id.split('/').pop()}/`}
+                class="text-sm text-ink-500 hover:text-brand-700 sm:text-right dark:text-ink-400 dark:hover:text-brand-300"
+              >
+                {unitLabel(next.data.order)} · {next.data.title} →
+              </a>
+            )
+          }
+        </nav>
+      </div>
+
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <p class="text-sm font-bold tracking-wide text-ink-400 dark:text-ink-500">
+          {cd.sessionUnit === 'module' ? '전체 모듈' : '전체 회차'}
+        </p>
+        <ol class="mt-4 space-y-1">
+          {
+            siblings.map((sib) => {
+              const active = sib.id === session.id;
+              return (
+                <li>
+                  <a
+                    href={`/courses/${course!.id}/${sib.id.split('/').pop()}/`}
+                    class:list={[
+                      'block rounded-lg px-3 py-2 text-sm leading-snug transition',
+                      active
+                        ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-950/60 dark:text-brand-300'
+                        : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100',
+                    ]}
+                  >
+                    <span class="mr-1.5 font-mono text-xs opacity-60">{sib.data.order}</span>
+                    {sib.data.title}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </aside>
+    </div>
+  </div>
+</Base>

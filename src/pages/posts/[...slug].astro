@@ -1,0 +1,115 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/Badge.astro';
+import { AUTHOR } from '../../consts';
+import { fmtDate } from '../../lib/format';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const p = post.data;
+const { Content, headings } = await render(post);
+
+const course = p.course ? await getEntry('courses', p.course.id) : undefined;
+const session = p.session ? await getEntry('sessions', p.session.id) : undefined;
+
+const toc = headings.filter((h: { depth: number }) => h.depth === 2);
+---
+
+<Base title={p.title} description={p.summary} noindex={p.draft}>
+  <article>
+    <header class="border-b border-ink-200 bg-ink-50/60 dark:border-ink-800 dark:bg-ink-900/30">
+      <div class="container-page py-12">
+        {
+          course && (
+            <a
+              href={`/courses/${course.id}/`}
+              class="text-sm font-medium text-ink-500 hover:text-brand-700 dark:text-ink-400 dark:hover:text-brand-300"
+            >
+              ← {course.data.title}
+            </a>
+          )
+        }
+
+        <h1 class="mt-5 max-w-3xl text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-4xl dark:text-ink-50">
+          {p.title}
+        </h1>
+        <p class="mt-5 max-w-3xl leading-relaxed text-ink-600 dark:text-ink-300">{p.summary}</p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-500 dark:text-ink-400">
+          <span>{AUTHOR}</span>
+          <time datetime={p.publishedAt.toISOString()}>{fmtDate(p.publishedAt)}</time>
+          {p.updatedAt && <span>({fmtDate(p.updatedAt)} 수정)</span>}
+          {p.draft && <Badge tone="amber">초안</Badge>}
+        </div>
+
+        {
+          p.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {p.tags.map((tag) => (
+                <a href={`/tags/${encodeURIComponent(tag)}/`} class="transition hover:opacity-70">
+                  <Badge tone="brand">{tag}</Badge>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-page py-14">
+      <div class="grid gap-14 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div class="prose-lecture min-w-0 max-w-3xl">
+          <Content />
+        </div>
+
+        {
+          toc.length > 2 && (
+            <aside class="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
+              <p class="text-sm font-bold tracking-wide text-ink-400 dark:text-ink-500">목차</p>
+              <ol class="mt-4 space-y-1.5 border-l border-ink-200 dark:border-ink-800">
+                {toc.map((h: { slug: string; text: string }) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      class="-ml-px block border-l-2 border-transparent py-0.5 pl-4 text-sm leading-snug text-ink-500 transition hover:border-brand-500 hover:text-ink-900 dark:text-ink-400 dark:hover:text-ink-100"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )
+        }
+      </div>
+
+      {
+        session && course && (
+          <footer class="mt-16 border-t border-ink-200 pt-8 dark:border-ink-800">
+            <p class="text-sm text-ink-500 dark:text-ink-400">이 글이 다루는 회차</p>
+            <a
+              href={`/courses/${course.id}/${session.id.split('/').pop()}/`}
+              class="card mt-3 block p-5 hover:border-brand-400 dark:hover:border-brand-700"
+            >
+              <p class="text-xs text-ink-400 dark:text-ink-500">
+                {course.data.sessionUnit === 'module'
+                  ? `모듈 ${session.data.order}`
+                  : `${session.data.order}일차`}
+              </p>
+              <p class="mt-1 font-bold text-ink-900 dark:text-ink-50">{session.data.title}</p>
+              <p class="mt-2 text-sm text-brand-700 dark:text-brand-400">강의자료 보러 가기 →</p>
+            </a>
+          </footer>
+        )
+      }
+    </div>
+  </article>
+</Base>

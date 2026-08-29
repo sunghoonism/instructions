@@ -1,0 +1,25 @@
+<button
+  type="button"
+  id="theme-toggle"
+  class="grid size-9 place-items-center rounded-lg border border-ink-200 text-ink-500 transition hover:border-ink-300 hover:text-ink-900 dark:border-ink-800 dark:text-ink-400 dark:hover:border-ink-700 dark:hover:text-ink-100"
+  aria-label="화면 테마 전환"
+>
+  <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round" />
+  </svg>
+  <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linejoin="round" />
+  </svg>
+</button>
+
+<script is:inline>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      /* 저장 실패는 무시 — 이번 세션에만 적용된다 */
+    }
+  });
+</script>
