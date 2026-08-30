@@ -20,6 +20,20 @@ const { Content, headings } = await render(post);
 const course = p.course ? await getEntry('courses', p.course.id) : undefined;
 const session = p.session ? await getEntry('sessions', p.session.id) : undefined;
 
+// 같은 과정의 노트를 날짜순으로 늘어놓고 앞/다음 글을 찾는다.
+const isProd = import.meta.env.PROD;
+const siblings = course
+  ? (
+      await getCollection(
+        'posts',
+        ({ data }) => data.course?.id === course.id && (!isProd || !data.draft),
+      )
+    ).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime())
+  : [];
+const here = siblings.findIndex((x) => x.id === post.id);
+const prevPost = here > 0 ? siblings[here - 1] : undefined;
+const nextPost = here >= 0 && here < siblings.length - 1 ? siblings[here + 1] : undefined;
+
 const toc = headings.filter((h: { depth: number }) => h.depth === 2);
 ---
 
@@ -108,6 +122,56 @@ const toc = headings.filter((h: { depth: number }) => h.depth === 2);
               <p class="mt-2 text-sm text-brand-700 dark:text-brand-400">강의자료 보러 가기 →</p>
             </a>
           </footer>
+        )
+      }
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="mt-14 border-t border-ink-200 pt-8 dark:border-ink-800" aria-label="같은 과정의 다른 수업 노트">
+            {nextPost ? (
+              <a
+                href={`/posts/${nextPost.id}/`}
+                class="card group block p-6 hover:border-brand-400 dark:hover:border-brand-700"
+              >
+                <p class="text-sm font-semibold text-brand-700 dark:text-brand-400">다음 수업 노트 →</p>
+                <p class="mt-2 text-lg font-bold leading-snug text-ink-900 group-hover:text-brand-700 dark:text-ink-50 dark:group-hover:text-brand-300">
+                  {nextPost.data.title}
+                </p>
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+                  {nextPost.data.summary}
+                </p>
+              </a>
+            ) : (
+              <div class="card p-6">
+                <p class="text-sm font-semibold text-ink-500 dark:text-ink-400">마지막 수업 노트입니다</p>
+                <a
+                  href={`/courses/${course?.id}/`}
+                  class="mt-2 inline-block text-lg font-bold text-brand-700 hover:underline dark:text-brand-300"
+                >
+                  과정 전체 보기 →
+                </a>
+              </div>
+            )}
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+              {prevPost ? (
+                <a
+                  href={`/posts/${prevPost.id}/`}
+                  class="text-ink-500 hover:text-brand-700 dark:text-ink-400 dark:hover:text-brand-300"
+                >
+                  ← 이전 · {prevPost.data.title}
+                </a>
+              ) : (
+                <span />
+              )}
+              <a
+                href="/posts/"
+                class="text-ink-400 hover:text-ink-700 dark:text-ink-500 dark:hover:text-ink-200"
+              >
+                전체 수업 노트
+              </a>
+            </div>
+          </nav>
         )
       }
     </div>

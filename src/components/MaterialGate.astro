@@ -182,13 +182,25 @@ const { courseId, gated = true, materials, heading = '강의자료' } = Astro.pr
           sync();
           return;
         }
+
+        // 서버가 보낸 이유가 있으면 그대로 보여준다. 원인을 숨기면 고칠 수가 없다.
+        let serverError = '';
+        try {
+          serverError = ((await res.json()) as { error?: string }).error ?? '';
+        } catch {
+          /* JSON 이 아니면 상태 코드로만 안내 */
+        }
+
         if (msg) {
-          msg.textContent =
-            res.status === 401
-              ? '접근 코드가 올바르지 않습니다. 교육 중 안내받은 코드를 확인해 주세요.'
-              : res.status === 404 || res.status === 405
-                ? DEV_HINT
-                : `잠금 해제에 실패했습니다. (오류 ${res.status})`;
+          if (res.status === 401) {
+            msg.textContent = '접근 코드가 올바르지 않습니다. 교육 중 안내받은 코드를 확인해 주세요.';
+          } else if (res.status === 404 || res.status === 405) {
+            msg.textContent = DEV_HINT;
+          } else if (serverError) {
+            msg.textContent = `${serverError} (오류 ${res.status})`;
+          } else {
+            msg.textContent = `잠금 해제에 실패했습니다. (오류 ${res.status})`;
+          }
         }
       } catch {
         if (msg) msg.textContent = '네트워크 오류로 잠금 해제에 실패했습니다.';

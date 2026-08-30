@@ -12,6 +12,7 @@
     "new:course": "node scripts/new-course.mjs",
     "slides:pdf": "powershell -ExecutionPolicy Bypass -File scripts/pptx-to-pdf.ps1",
     "gen:code": "node scripts/gen-code.mjs",
+    "codes": "node scripts/codes.mjs",
     "deploy": "npm run build && wrangler deploy",
     "pages:dev": "npm run build && wrangler pages dev dist"
   },

@@ -15,6 +15,7 @@ if (!slug) {
   console.log(`  AUTH_SECRET = ${randomBytes(32).toString('base64url')}`);
   console.log('');
   console.log('과정별 코드가 필요하면: npm run gen:code -- <과정슬러그>');
+  console.log('어떤 과정에 어떤 환경변수 이름을 쓰는지 모르겠으면: npm run codes');
   process.exit(0);
 }
 

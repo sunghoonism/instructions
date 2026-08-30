@@ -5,7 +5,7 @@
 
 - **Astro + Tailwind** 정적 사이트
 - **Cloudflare Workers + 정적 자산** 배포 — <https://instructions.sunghoonism.workers.dev>
-- Worker가 `/dl/*` 자료 요청마다 접근 코드를 검사 (Cloudflare Pages 어댑터도 함께 포함)
+- Worker가 `/dl/*` 자료 요청마다 접근 코드를 검사
 
 ---
 
@@ -20,6 +20,7 @@
 7. [접근 코드 구조](#접근-코드-구조)
 8. [배포 (Cloudflare Workers)](#배포-cloudflare-workers)
 9. [자주 하는 작업 정리](#자주-하는-작업-정리)
+10. [지금 상태와 인수인계](#지금-상태와-인수인계)
 
 ---
 
@@ -44,10 +45,10 @@ npm run cf:dev                   # http://localhost:8788 — 빌드 + Worker 포
 | `npm run build` | `dist/` 정적 빌드 |
 | `npm run cf:dev` | 빌드 후 Workers 런타임으로 실행 (잠금 해제 테스트) |
 | `npm run deploy` | 빌드 후 Cloudflare에 배포 |
-| `npm run pages:dev` | Pages 런타임으로 실행 (Pages에 배포할 때만) |
 | `npm run check` | 타입·콘텐츠 스키마 검사 |
 | `npm run new:course` | 새 과정 뼈대 생성 |
 | `npm run slides:pdf` | `public/dl` 의 pptx → pdf 변환 |
+| `npm run codes` | **과정별 환경변수 이름 목록** — 어떤 강의에 어떤 값을 넣는지 확인 |
 | `npm run gen:code` | 접근 코드 / AUTH_SECRET 생성 |
 | `node scripts/slides/build.mjs` | 9월 과정 강의 슬라이드 생성 |
 
@@ -165,8 +166,8 @@ materials:
 ```
 
 > ⚠️ Cloudflare 정적 자산은 **파일 하나당 25 MiB** 제한이 있습니다.
-> 그보다 큰 자료는 압축하거나, Cloudflare R2로 옮기는 것을 고려하세요.
-> 현재 올라간 자료 중 가장 큰 것이 9.8MB이므로 아직 여유가 있습니다.
+> 현재 올라간 자료 중 가장 큰 것이 9.8MB라 여유가 있습니다.
+> 제한을 넘는 파일이 생기면 압축해서 올리세요.
 
 ---
 
@@ -221,19 +222,23 @@ npm run slides:pdf                   # pptx → pdf 변환
 
 ### 알아둘 것
 
-- **모든 도식은 파워포인트 네이티브 도형**입니다. 이미지가 아니라서 열어서 색·글자·위치를
-  그대로 편집할 수 있습니다. 사진이 필요하면 직접 넣으세요 (저작권 문제로 넣지 않았습니다).
+- **모든 도식은 파워포인트 네이티브 도형**입니다. 이미지가 아니라서 색·글자·위치를
+  그대로 바꿀 수 있습니다. 사진은 저작권을 확인할 수 없어 쓰지 않습니다.
 - **글꼴은 KoPub돋움체**입니다. 8월 자료와 같은 글꼴이지만, 이 글꼴이 없는 PC에서 열면
   대체 글꼴로 바뀌어 줄바꿈이 달라질 수 있습니다.
 - 빌드할 때 **아래 여백(푸터·쪽번호 자리)을 침범하는 요소를 자동으로 잡아 경고**합니다.
   경고가 뜨면 해당 슬라이드의 y 좌표를 조정하거나 내용을 줄이세요.
 - 긴 설명은 슬라이드 대신 **발표자 노트**(`speak()`)에 넣었습니다. PowerPoint 발표자 보기에서 보입니다.
 
-### 슬라이드를 고치고 싶을 때
+### 슬라이드를 고칠 때
 
-pptx를 직접 열어 고쳐도 되고, `dayN.mjs` 를 고쳐 다시 생성해도 됩니다.
-다시 생성하면 pptx가 덮어써지므로, **직접 편집한 내용은 사라집니다.**
-계속 코드로 관리할지 이번 한 번만 생성하고 손으로 다듬을지 먼저 정하세요.
+**슬라이드는 코드로만 관리합니다.** 고칠 곳이 생기면 `dayN.mjs` 를 고치고 다시 생성하세요.
+생성하면 pptx가 통째로 덮어써지므로, pptx를 직접 열어 편집한 내용은 남지 않습니다.
+
+```bash
+node scripts/slides/build.mjs 3     # 3일차만 다시 생성
+npm run slides:pdf                  # 미리보기 PDF도 다시 생성
+```
 
 ---
 
@@ -254,20 +259,46 @@ pptx를 직접 열어 고쳐도 되고, `dayN.mjs` 를 고쳐 다시 생성해�
 - 과정마다 코드가 다르므로 8월 수강생이 9월 자료를 볼 수 없습니다
 - 코드는 저장소가 아니라 **Cloudflare 환경변수**에만 있습니다
 
+### 어떤 강의에 어떤 값을 넣는지 확인하기
+
+**외우지 마시고 이 명령을 쓰세요.** 등록된 모든 과정의 환경변수 이름을 출력합니다.
+
+```bash
+npm run codes
+```
+
+```
+  데이터센터 IT 인프라 — 인프라 진화와 컨테이너 이해
+    상태        종료 · 자료 2건
+    슬러그      2026-08-dc-it-infra
+    환경변수    CODE_2026_08_DC_IT_INFRA
+    로컬 테스트 .dev.vars 에 있음
+    코드 만들기 npm run gen:code -- 2026-08-dc-it-infra
+```
+
+아직 코드를 안 만든 과정의 값까지 한 번에 뽑으려면:
+
+```bash
+npm run codes -- --new
+```
+
 ### 환경변수 이름 규칙
 
-과정 슬러그를 대문자로 바꾸고 하이픈을 밑줄로 바꾼 뒤 `CODE_` 를 붙입니다.
+위 명령이 알아서 만들어 주지만, 규칙 자체는 단순합니다.
+**과정 슬러그를 대문자로 바꾸고 하이픈을 밑줄로 바꾼 뒤 `CODE_` 를 붙입니다.**
 
 | 과정 슬러그 | 환경변수 이름 |
 | --- | --- |
 | `2026-08-dc-it-infra` | `CODE_2026_08_DC_IT_INFRA` |
 | `2026-09-dc-server-network` | `CODE_2026_09_DC_SERVER_NETWORK` |
 
-이름이 헷갈리면 생성해서 확인하세요:
+**슬러그는 세 곳에서 똑같이 보입니다.** 어디서 확인해도 같은 값입니다.
 
-```bash
-npm run gen:code -- 2026-09-dc-server-network
-```
+- 과정 파일 이름 — `src/content/courses/2026-08-dc-it-infra.md`
+- 과정 페이지 주소 — `/courses/2026-08-dc-it-infra/`
+- 자료 폴더 이름 — `public/dl/2026-08-dc-it-infra/`
+
+새 과정을 `npm run new:course` 로 만들면 **마지막에 환경변수 이름과 추천 코드를 알려줍니다.**
 
 ### 필요한 환경변수
 
@@ -364,22 +395,10 @@ npm run cf:dev                   # http://localhost:8788
 `astro.config.mjs` 의 `SITE` 값이 sitemap과 canonical URL에 쓰입니다.
 커스텀 도메인을 붙이면 이 값도 함께 바꾸세요.
 
-### Cloudflare Pages로 배포하는 경우
+### Pages 어댑터에 대해
 
-`functions/` 디렉터리에 Pages Functions 버전이 함께 들어 있습니다.
-Pages 프로젝트로 배포하면 이쪽이 자동으로 쓰이고, `wrangler.jsonc` 와 `worker/` 는 무시됩니다.
-두 어댑터 모두 `shared/auth.ts` 의 같은 검증 로직을 사용하므로 동작은 동일합니다.
-
-```bash
-npm run pages:dev       # Pages 런타임으로 로컬 확인
-```
-
-| 항목 | Workers (현재) | Pages |
-| --- | --- | --- |
-| 설정 파일 | `wrangler.jsonc` | `public/_routes.json` |
-| 게이트 코드 | `worker/index.ts` | `functions/` |
-| 공통 로직 | `shared/auth.ts` | `shared/auth.ts` |
-| 로컬 실행 | `npm run cf:dev` | `npm run pages:dev` |
+`functions/` 와 `public/_routes.json` 에 Cloudflare Pages용 어댑터가 함께 들어 있습니다.
+지금 배포는 Workers 쪽이므로 이 파일들은 동작하지 않습니다. **건드릴 일이 없습니다.**
 
 ---
 
@@ -416,3 +435,59 @@ npm run slides:pdf
 > https://<사이트주소>/courses/<과정슬러그>/#materials
 > 접근 코드: `<코드>`
 > 코드는 한 번만 입력하면 같은 브라우저에서 계속 유지됩니다.
+
+---
+
+## 지금 상태와 인수인계
+
+새 세션에서 이 저장소를 이어받을 때 필요한 정보입니다.
+
+### 새 강의를 추가할 때
+
+`.claude/skills/new-lecture/SKILL.md` 에 **수업 노트와 강의 슬라이드를 만드는 규칙 전체**가
+들어 있습니다. 새 과정 정보(제목·개요·일정·대상·커리큘럼)를 주면 그 문서의 순서대로
+과정 뼈대 생성 → 자료 조사 → 노트 작성 → 슬라이드 생성 → 사이트 등록까지 진행합니다.
+
+특히 이 두 가지는 반드시 지켜야 합니다.
+
+- **모든 일차 맨 앞에 0부(개념·용어 설명)를 넣습니다.** 기초 과정이라 수강생이 하드웨어·
+  소프트웨어를 전혀 모른다고 가정합니다. 중학생도 이해할 수준의 비유로 설명합니다
+- **pptx는 손으로 고치지 않습니다.** 슬라이드는 `scripts/slides/` 코드로만 관리합니다
+
+### 올라가 있는 것
+
+| 과정 | 상태 | 자료 | 수업 노트 |
+| --- | --- | --- | --- |
+| `2026-08-dc-it-infra` | 종료 | pptx 2건 + PDF | 3편 |
+| `2026-09-dc-server-network` | 예정 (9/3~9/11) | pptx 7건 + PDF, 총 276장 | 7편 (일자별) |
+
+9월 슬라이드는 일차별 52 / 35 / 36 / 42 / 31 / 39 / 41장입니다.
+`docs/slides/2026-09-day<N>-목차.md` 에 장별 제목과 도식 목록이 자동 생성돼 있습니다.
+
+### 확인이 남은 것
+
+- **Cloudflare 환경변수 `AUTH_SECRET`** — 잠금 해제에서 500이 났을 때의 원인입니다.
+  Worker 코드상 500이 나는 경로는 `AUTH_SECRET` 이 없을 때 하나뿐입니다.
+  대시보드 → 해당 Worker → Settings → Variables and Secrets 에 **Secret 타입**으로
+  등록되어 있는지, 등록 후 **재배포**했는지 확인하세요. 값은 한 번 정하면 바꾸지 않습니다
+- 지금은 화면에 서버가 보낸 오류 문구를 그대로 띄우므로, 다시 실패하면 원인이 화면에 나옵니다
+
+### 이 환경에서 겪은 것들
+
+다음에 같은 데서 막히지 않도록 적어 둡니다.
+
+| 증상 | 원인과 대처 |
+| --- | --- |
+| PowerPoint가 "파일을 열 수 없습니다" | `addShape('line')` 에 음수 `w`/`h`. 두 점을 잇는 선은 `theme.mjs` 의 `connect()` 로만 그립니다 |
+| `.ps1` 실행 시 문자열 종결 오류 | Windows PowerShell 5.1이 ANSI로 읽습니다. `scripts/pptx-to-pdf.ps1` 은 **UTF-8 BOM + CRLF** 로 유지하세요 |
+| PDF 변환 실패 | 이 PC에 LibreOffice가 없습니다. PowerPoint COM을 씁니다 (`npm run slides:pdf`) |
+| 슬라이드 글자가 밀림 | KoPub돋움체가 없는 PC에서 열면 대체 글꼴로 바뀝니다 |
+| 태그 URL 빌드 실패 | 태그에 `/` 같은 문자가 있으면 `src/lib/format.ts` 의 `tagSlug()` 가 치환합니다. `C++` 처럼 `+`는 살려 둡니다 |
+| 표가 페이지 밖으로 넘침 | `src/lib/rehype-table-scroll.mjs` 가 자동으로 감쌉니다 |
+| `npm run cf:dev` 종료 후 포트가 안 풀림 | `workerd` 는 자식이라 다시 살아납니다. 부모 node 프로세스를 `taskkill /F /PID <pid> /T` 로 잡으세요 |
+
+### 손대면 안 되는 것
+
+- `wrangler.jsonc` 의 `run_worker_first: ["/dl/*", "/api/*"]` — 지우면 자료가 무방비로 열립니다
+- `AUTH_SECRET` 값 — 바꾸면 모든 수강생이 코드를 다시 입력해야 합니다
+- **GitHub 저장소의 private 설정** — public이 되면 게이트와 무관하게 자료가 받아집니다

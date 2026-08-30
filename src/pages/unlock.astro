@@ -94,11 +94,21 @@ const options = courses
         location.href = next && next.startsWith('/') ? next : `/courses/${data.get('course')}/#materials`;
         return;
       }
+      let serverError = '';
+      try {
+        serverError = ((await res.json()) as { error?: string }).error ?? '';
+      } catch {
+        /* JSON 이 아니면 상태 코드로만 안내 */
+      }
+
       if (msg) {
-        msg.textContent =
-          res.status === 401
-            ? '접근 코드가 올바르지 않습니다.'
-            : `잠금 해제에 실패했습니다. (오류 ${res.status})`;
+        if (res.status === 401) {
+          msg.textContent = '접근 코드가 올바르지 않습니다.';
+        } else if (serverError) {
+          msg.textContent = `${serverError} (오류 ${res.status})`;
+        } else {
+          msg.textContent = `잠금 해제에 실패했습니다. (오류 ${res.status})`;
+        }
       }
     } catch {
       if (msg) msg.textContent = '네트워크 오류로 잠금 해제에 실패했습니다.';
