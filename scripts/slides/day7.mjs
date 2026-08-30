@@ -7,6 +7,7 @@ import {
   createDeck, titleSlide, agendaSlide, divider, content, callout, closing,
   bullets, table, code, note, box, arrow, connect, flow, layerStack, speak,
 } from './theme.mjs';
+import { part0 } from './part0.mjs';
 
 const COURSE = '데이터센터 서버·네트워크 엔지니어 기초 과정';
 const FOOT = '7일차 · GPU 인프라 기초';
@@ -40,6 +41,9 @@ export function build() {
       { title: '클러스터 구성과 모니터링', desc: 'DCGM · Prometheus · 알람 설계' },
     ],
   });
+
+  /* ══ 0부 — 개념·용어 (기초 과정용) ═════════════ */
+  part0(7, pres, f);
 
   /* ══ Ⅰ. GPU 서버 하드웨어 ═══════════════════ */
   divider(pres, {

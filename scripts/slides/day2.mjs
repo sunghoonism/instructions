@@ -7,6 +7,7 @@ import {
   createDeck, titleSlide, agendaSlide, divider, content, callout, closing,
   bullets, table, code, note, box, arrow, connect, flow, layerStack, speak,
 } from './theme.mjs';
+import { part0 } from './part0.mjs';
 
 const COURSE = '데이터센터 서버·네트워크 엔지니어 기초 과정';
 const FOOT = '2일차 · 리눅스 기초 및 명령어';
@@ -39,6 +40,9 @@ export function build() {
       { title: 'vi 최소 사용법', desc: '빠져나오는 법부터' },
     ],
   });
+
+  /* ══ 0부 — 개념·용어 (기초 과정용) ═════════════ */
+  part0(2, pres, f);
 
   callout(pres, {
     ...f,

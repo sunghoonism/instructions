@@ -5,6 +5,7 @@ import CourseCard from '../components/CourseCard.astro';
 import Badge from '../components/Badge.astro';
 import { AUTHOR, AUTHOR_ROLE } from '../consts';
 import { fmtDate } from '../lib/format';
+import { LECTURES, TOTAL_HOURS, HAS_UNCOUNTED } from '../data/lectures';
 
 const isProd = import.meta.env.PROD;
 
@@ -25,7 +26,8 @@ const upcoming = courses.filter((c) => c.data.status !== 'completed');
 const recent = courses.filter((c) => c.data.status === 'completed').slice(0, 4);
 const latestPosts = posts.slice(0, 4);
 
-const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
+// 홈 통계는 실제 강의 이력 전체를 기준으로 합니다. 아카이브에 올라온 과정은 그 일부입니다.
+const archivedHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
 ---
 
 <Base>
@@ -59,18 +61,26 @@ const totalHours = courses.reduce((sum, c) => sum + c.data.totalHours, 0);
 
       <dl class="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-sm">
         <div>
-          <dt class="text-ink-500 dark:text-ink-400">개설 과정</dt>
-          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{courses.length}</dd>
+          <dt class="text-ink-500 dark:text-ink-400">진행한 교육</dt>
+          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{LECTURES.length}개 과정</dd>
         </div>
         <div>
           <dt class="text-ink-500 dark:text-ink-400">누적 강의 시수</dt>
-          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{totalHours}시간</dd>
+          <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">
+            {TOTAL_HOURS}시간{HAS_UNCOUNTED ? '+' : ''}
+          </dd>
         </div>
         <div>
-          <dt class="text-ink-500 dark:text-ink-400">수업 노트</dt>
+          <dt class="text-ink-500 dark:text-ink-400">아카이브 수업 노트</dt>
           <dd class="mt-1 text-2xl font-bold text-ink-900 dark:text-ink-50">{posts.length}편</dd>
         </div>
       </dl>
+
+      <p class="mt-5 max-w-2xl text-sm leading-relaxed text-ink-500 dark:text-ink-400">
+        전체 이력은 <a href="/about/" class="underline decoration-ink-300 underline-offset-4 hover:text-ink-700 dark:decoration-ink-600 dark:hover:text-ink-200">소개 페이지</a>에 있습니다.
+        이 아카이브에는 <strong class="font-semibold text-ink-600 dark:text-ink-300">최근 과정부터 차례로</strong> 자료와 노트를 올리고 있어,
+        지금은 {courses.length}개 과정 {archivedHours}시간 분량이 공개돼 있습니다.
+      </p>
     </div>
   </section>
 

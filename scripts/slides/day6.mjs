@@ -7,6 +7,7 @@ import {
   createDeck, titleSlide, agendaSlide, divider, content, callout, closing,
   bullets, table, code, note, box, arrow, connect, flow, layerStack, speak,
 } from './theme.mjs';
+import { part0 } from './part0.mjs';
 
 const COURSE = '데이터센터 서버·네트워크 엔지니어 기초 과정';
 const FOOT = '6일차 · 컨테이너·가상화 기초';
@@ -40,6 +41,9 @@ export function build() {
       { title: '오케스트레이션이 필요해지는 지점', desc: 'Compose의 한계와 쿠버네티스' },
     ],
   });
+
+  /* ══ 0부 — 개념·용어 (기초 과정용) ═════════════ */
+  part0(6, pres, f);
 
   /* ══ Ⅰ. 가상화의 진화 ═══════════════════════ */
   divider(pres, {

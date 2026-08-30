@@ -7,6 +7,7 @@ import {
   createDeck, titleSlide, agendaSlide, divider, content, callout, closing,
   bullets, table, code, note, box, arrow, connect, flow, speak,
 } from './theme.mjs';
+import { part0 } from './part0.mjs';
 
 const COURSE = '데이터센터 서버·네트워크 엔지니어 기초 과정';
 const FOOT = '4일차 · 네트워크 기초와 패킷 분석';
@@ -40,6 +41,9 @@ export function build() {
       { title: 'Wireshark 실습', desc: '캡슐화 · 핸드셰이크 · DNS · ARP 직접 보기' },
     ],
   });
+
+  /* ══ 0부 — 개념·용어 (기초 과정용) ═════════════ */
+  part0(4, pres, f);
 
   /* ══ Ⅰ. IP와 서브넷 ══════════════════════════ */
   divider(pres, {

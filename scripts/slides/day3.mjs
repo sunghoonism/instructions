@@ -7,6 +7,7 @@ import {
   createDeck, titleSlide, agendaSlide, divider, content, callout, closing,
   bullets, table, code, note, box, arrow, connect, flow, layerStack,
 } from './theme.mjs';
+import { part0 } from './part0.mjs';
 
 const COURSE = '데이터센터 서버·네트워크 엔지니어 기초 과정';
 const FOOT = '3일차 · 권한 · 서비스 · TCP/IP';
@@ -39,6 +40,9 @@ export function build() {
       { title: '이더넷과 ARP', desc: 'MAC 주소 · 주소 해석' },
     ],
   });
+
+  /* ══ 0부 — 개념·용어 (기초 과정용) ═════════════ */
+  part0(3, pres, f);
 
   /* ══ Ⅰ. 계정과 권한 ══════════════════════════ */
   divider(pres, {
