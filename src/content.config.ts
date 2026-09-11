@@ -35,7 +35,8 @@ const courses = defineCollection({
     totalHours: z.number(),
     days: z.number(),
     audience: z.string().optional(),
-    status: z.enum(['upcoming', 'ongoing', 'completed']),
+    /** 보통은 비워 둡니다. 교육 기간으로 자동 계산돼요. 연기·취소 때만 직접 적습니다. */
+    status: z.enum(['upcoming', 'ongoing', 'completed']).optional(),
     /** 회차를 '1일차'로 부를지 '모듈 1'로 부를지 */
     sessionUnit: z.enum(['day', 'module']).default('day'),
     tags: z.array(z.string()).default([]),

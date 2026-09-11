@@ -32,6 +32,29 @@ export function isoDate(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
+export type CourseStatus = 'upcoming' | 'ongoing' | 'completed';
+
+/** 한국 기준 오늘 날짜 (YYYY-MM-DD). 빌드 서버가 어느 시간대든 같은 값이 나옵니다. */
+export function todaySeoul(now = new Date()) {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
+}
+
+/**
+ * 교육 기간으로 진행 상태를 계산합니다. 프런트매터에 `status` 를 적으면 그 값이 우선합니다.
+ * (연기·취소처럼 날짜만으로 판단할 수 없을 때만 쓰세요.)
+ */
+export function courseStatus(d: {
+  startDate: Date;
+  endDate: Date;
+  status?: CourseStatus;
+}): CourseStatus {
+  if (d.status) return d.status;
+  const today = todaySeoul();
+  if (today < isoDate(d.startDate)) return 'upcoming';
+  if (today > isoDate(d.endDate)) return 'completed';
+  return 'ongoing';
+}
+
 /** 과정 slug → Cloudflare 환경변수 키 (예: 2026-08-dc-it-infra → CODE_2026_08_DC_IT_INFRA) */
 export function envKeyFor(slug: string) {
   return 'CODE_' + slug.toUpperCase().replace(/[^A-Z0-9]+/g, '_');

@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Badge from './Badge.astro';
+import StatusBadge from './StatusBadge.astro';
 import { fmtRange } from '../lib/format';
-import { MODE_LABEL, STATUS_LABEL } from '../consts';
+import { MODE_LABEL } from '../consts';
 
 interface Props {
   course: CollectionEntry<'courses'>;
@@ -11,7 +12,6 @@ interface Props {
 }
 const { course, sessionCount = 0, postCount = 0 } = Astro.props;
 const d = course.data;
-const tone = d.status === 'upcoming' ? 'amber' : d.status === 'ongoing' ? 'brand' : 'neutral';
 ---
 
 <a
@@ -19,7 +19,7 @@ const tone = d.status === 'upcoming' ? 'amber' : d.status === 'ongoing' ? 'brand
   class="card group block p-6 hover:border-brand-400 hover:shadow-sm dark:hover:border-brand-700"
 >
   <div class="flex flex-wrap items-center gap-2">
-    <Badge tone={tone}>{STATUS_LABEL[d.status]}</Badge>
+    <StatusBadge startDate={d.startDate} endDate={d.endDate} status={d.status} />
     <Badge>{MODE_LABEL[d.mode]}</Badge>
     <span class="ml-auto text-xs text-ink-400 dark:text-ink-500">{fmtRange(d.startDate, d.endDate)}</span>
   </div>

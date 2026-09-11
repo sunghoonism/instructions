@@ -3,9 +3,10 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Badge from '../../../components/Badge.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
 import MaterialGate from '../../../components/MaterialGate.astro';
 import type { GateMaterial } from '../../../components/MaterialGate.astro';
-import { MODE_LABEL, STATUS_LABEL } from '../../../consts';
+import { MODE_LABEL } from '../../../consts';
 import { fmtDate, fmtRange, fmtShort } from '../../../lib/format';
 
 export const getStaticPaths = (async () => {
@@ -33,7 +34,6 @@ const materials: GateMaterial[] = sessions.flatMap((s) =>
   s.data.materials.map((m) => ({ ...m, context: unitLabel(s.data.order) })),
 );
 
-const statusTone = d.status === 'upcoming' ? 'amber' : d.status === 'ongoing' ? 'brand' : 'neutral';
 const facts = [
   ['교육 기간', fmtRange(d.startDate, d.endDate)],
   ['교육 시간', d.timeRange ? `${d.timeRange} (총 ${d.totalHours}시간 / ${d.days}일)` : `총 ${d.totalHours}시간`],
@@ -51,7 +51,7 @@ const facts = [
       </a>
 
       <div class="mt-5 flex flex-wrap items-center gap-2">
-        <Badge tone={statusTone} size="md">{STATUS_LABEL[d.status]}</Badge>
+        <StatusBadge startDate={d.startDate} endDate={d.endDate} status={d.status} size="md" />
         <Badge size="md">{MODE_LABEL[d.mode]}</Badge>
         {d.tags.map((tag) => <Badge tone="brand">{tag}</Badge>)}
       </div>

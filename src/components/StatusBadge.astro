@@ -1,0 +1,54 @@
+---
+/**
+ * 교육 진행 상태 배지.
+ *
+ * 빌드할 때 한국 날짜로 한 번 계산해 넣고, 화면에 뜰 때 브라우저가 다시 계산합니다.
+ * 그래서 교육이 시작되거나 끝나도 **다시 배포할 필요가 없습니다.**
+ * 프런트매터에 `status` 를 적어 둔 과정은 그 값을 그대로 쓰고 다시 계산하지 않습니다.
+ */
+import { courseStatus, isoDate, type CourseStatus } from '../lib/format';
+import { STATUS_LABEL } from '../consts';
+
+interface Props {
+  startDate: Date;
+  endDate: Date;
+  /** 프런트매터에 직접 적은 값 (있으면 고정) */
+  status?: CourseStatus;
+  size?: 'sm' | 'md';
+}
+const { startDate, endDate, status, size = 'sm' } = Astro.props;
+
+const current = courseStatus({ startDate, endDate, status });
+const sizes = { sm: 'px-2 py-0.5 text-xs', md: 'px-2.5 py-1 text-sm' };
+---
+
+<span
+  class:list={[
+    'status-badge inline-flex items-center gap-1 rounded-md font-medium',
+    sizes[size],
+    'data-[status=upcoming]:bg-amber-100 data-[status=upcoming]:text-amber-800 dark:data-[status=upcoming]:bg-amber-950 dark:data-[status=upcoming]:text-amber-300',
+    'data-[status=ongoing]:bg-brand-100 data-[status=ongoing]:text-brand-800 dark:data-[status=ongoing]:bg-brand-950 dark:data-[status=ongoing]:text-brand-300',
+    'data-[status=completed]:bg-ink-100 data-[status=completed]:text-ink-600 dark:data-[status=completed]:bg-ink-800 dark:data-[status=completed]:text-ink-300',
+  ]}
+  data-status={current}
+  data-start={status ? undefined : isoDate(startDate)}
+  data-end={status ? undefined : isoDate(endDate)}
+>
+  {STATUS_LABEL[current]}
+</span>
+
+<script>
+  // 배포 시점이 아니라 보는 시점 기준으로 라벨을 맞춘다.
+  const LABEL = { upcoming: '예정', ongoing: '진행 중', completed: '종료' } as const;
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+
+  for (const el of document.querySelectorAll<HTMLElement>('.status-badge[data-start][data-end]')) {
+    const { start, end } = el.dataset;
+    if (!start || !end) continue;
+    const next = today < start ? 'upcoming' : today > end ? 'completed' : 'ongoing';
+    if (el.dataset.status !== next) {
+      el.dataset.status = next;
+      el.textContent = LABEL[next];
+    }
+  }
+</script>

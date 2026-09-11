@@ -11,7 +11,6 @@ timeRange: 19:00 ~ 22:00
 totalHours: 21
 days: 7
 audience: 데이터센터 서버·네트워크 직무 입문자 및 전환 희망자
-status: upcoming
 sessionUnit: module
 tags:
   - 운영체제

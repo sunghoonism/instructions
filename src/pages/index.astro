@@ -22,8 +22,7 @@ const countFor = (id: string) => ({
   postCount: posts.filter((p) => p.data.course?.id === id).length,
 });
 
-const upcoming = courses.filter((c) => c.data.status !== 'completed');
-const recent = courses.filter((c) => c.data.status === 'completed').slice(0, 4);
+const recent = courses.slice(0, 4);
 const latestPosts = posts.slice(0, 4);
 
 ---
@@ -82,25 +81,10 @@ const latestPosts = posts.slice(0, 4);
   </section>
 
   {
-    upcoming.length > 0 && (
+    recent.length > 0 && (
       <section class="container-page py-16">
         <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">진행 예정 · 진행 중</h2>
-        </div>
-        <div class="mt-6 grid gap-5 sm:grid-cols-2">
-          {upcoming.map((course) => (
-            <CourseCard course={course} {...countFor(course.id)} />
-          ))}
-        </div>
-      </section>
-    )
-  }
-
-  {
-    recent.length > 0 && (
-      <section class="container-page py-4 pb-16">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">지난 과정</h2>
+          <h2 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">교육 과정</h2>
           <a href="/courses/" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">
             전체 보기 →
           </a>

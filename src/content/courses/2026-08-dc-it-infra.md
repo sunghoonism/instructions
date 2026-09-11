@@ -12,7 +12,6 @@ timeRange: 19:00 ~ 22:00
 totalHours: 6
 days: 2
 audience: 데이터센터 재직자 및 유관 종사자
-status: completed
 sessionUnit: day
 tags:
   - 클라우드 네이티브

@@ -114,7 +114,8 @@ npm run slides:pdf                   # pptx → pdf (PowerPoint COM)
 
 1. pptx/pdf 를 `public/dl/<슬러그>/` 에 둔다 (파일명에 공백 금지, 하이픈 사용)
 2. 회차 파일의 `materials:` 에 등록 — `file`, `preview`, `kind`, `size`, `note`
-3. 과정이 끝났으면 `status: completed` 로 변경
+3. 진행 상태(예정·진행 중·종료)는 `startDate`/`endDate` 로 자동 계산되니 손대지 않는다
+   (연기·취소처럼 날짜로 판단할 수 없을 때만 프런트매터에 `status` 를 적는다)
 4. `npm run codes` 로 접근 코드 환경변수 이름을 확인해 사용자에게 알린다
 5. 새 과정이면 `src/data/lectures.ts` 의 `LECTURES` 배열 맨 앞에 이력을 추가한다
    (홈 통계와 소개 페이지가 이 배열을 쓴다)
