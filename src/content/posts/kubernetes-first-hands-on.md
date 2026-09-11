@@ -1,7 +1,7 @@
 ---
 title: 쿠버네티스 첫 실습 정리 — Pod에서 Deployment까지
 summary: 2일차 실습에서 친 명령어들을 "무엇을 확인하려는 것이었는지" 중심으로 다시 정리했습니다. 컨테이너 생명주기와 볼륨, 명령형과 선언형의 차이, 그리고 Deployment의 자가 치유·스케일아웃·롤링 업데이트까지.
-publishedAt: 2026-08-10
+publishedAt: 2026-08-07
 course: 2026-08-dc-it-infra
 session: 2026-08-dc-it-infra/day2
 tags:

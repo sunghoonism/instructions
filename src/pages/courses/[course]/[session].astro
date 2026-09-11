@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import MaterialGate from '../../../components/MaterialGate.astro';
-import { fmtDate } from '../../../lib/format';
+import { fmtDate, comparePosts } from '../../../lib/format';
 
 export const getStaticPaths = (async () => {
   const sessions = await getCollection('sessions');
@@ -33,7 +33,7 @@ const next = siblings[idx + 1];
 const isProd = import.meta.env.PROD;
 const posts = (
   await getCollection('posts', ({ data }) => data.session?.id === session.id && (!isProd || !data.draft))
-).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime());
+).sort((a, b) => comparePosts(a.data, b.data));
 
 const meta = [
   s.date ? fmtDate(s.date) : null,

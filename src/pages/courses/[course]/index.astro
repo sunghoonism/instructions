@@ -7,7 +7,7 @@ import StatusBadge from '../../../components/StatusBadge.astro';
 import MaterialGate from '../../../components/MaterialGate.astro';
 import type { GateMaterial } from '../../../components/MaterialGate.astro';
 import { MODE_LABEL } from '../../../consts';
-import { fmtDate, fmtRange, fmtShort } from '../../../lib/format';
+import { fmtDate, fmtRange, fmtShort, comparePosts } from '../../../lib/format';
 
 export const getStaticPaths = (async () => {
   const courses = await getCollection('courses');
@@ -26,7 +26,7 @@ const sessions = (await getCollection('sessions', ({ data }) => data.course.id =
 );
 const posts = (
   await getCollection('posts', ({ data }) => data.course?.id === course.id && (!isProd || !data.draft))
-).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime());
+).sort((a, b) => comparePosts(a.data, b.data));
 
 const unitLabel = (n: number) => (d.sessionUnit === 'module' ? `모듈 ${n}` : `${n}일차`);
 

@@ -1,8 +1,8 @@
 export const SITE_TITLE = '조성훈의 강의 아카이브';
 export const SITE_DESCRIPTION =
-  'AI 개발자 조성훈이 진행한 강의의 과정 개요, 커리큘럼, 강의자료와 수업 내용을 정리한 아카이브입니다.';
+  'AI 엔지니어 조성훈이 진행한 강의의 과정 개요, 커리큘럼, 강의자료와 수업 내용을 정리한 아카이브입니다.';
 export const AUTHOR = '조성훈';
-export const AUTHOR_ROLE = 'AI 개발자';
+export const AUTHOR_ROLE = 'AI 엔지니어';
 export const AUTHOR_EMAIL = 'sunghoonism@gmail.com';
 
 export const NAV = [

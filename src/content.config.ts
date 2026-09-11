@@ -77,6 +77,8 @@ const posts = defineCollection({
     summary: z.string(),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
+    /** 같은 날 올린 글이 여럿일 때 읽는 순서 (작을수록 먼저). 하루 한 편이면 생략합니다. */
+    order: z.number().optional(),
     course: reference('courses').optional(),
     session: reference('sessions').optional(),
     tags: z.array(z.string()).default([]),

@@ -4,7 +4,7 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
 import { AUTHOR } from '../../consts';
-import { fmtDate, tagSlug } from '../../lib/format';
+import { fmtDate, tagSlug, comparePosts } from '../../lib/format';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('posts');
@@ -28,7 +28,7 @@ const siblings = course
         'posts',
         ({ data }) => data.course?.id === course.id && (!isProd || !data.draft),
       )
-    ).sort((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime())
+    ).sort((a, b) => comparePosts(a.data, b.data))
   : [];
 const here = siblings.findIndex((x) => x.id === post.id);
 const prevPost = here > 0 ? siblings[here - 1] : undefined;

@@ -1,7 +1,8 @@
 ---
 title: 가상머신과 컨테이너는 무엇이 다른가 — Docker의 구조와 원리
 summary: 컨테이너는 "가벼운 VM"이 아닙니다. 가상화하는 대상 자체가 다릅니다. 리눅스 4대 기능에서 출발해 Docker의 구조, 이미지 레이어와 COW, 네트워크 드라이버까지 1일차 Ⅲ~Ⅵ장을 정리했습니다.
-publishedAt: 2026-08-09
+publishedAt: 2026-08-06
+order: 2
 course: 2026-08-dc-it-infra
 session: 2026-08-dc-it-infra/day1
 tags:

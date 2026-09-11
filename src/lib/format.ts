@@ -32,6 +32,17 @@ export function isoDate(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * 수업 노트 정렬 (오래된 글이 먼저). 날짜가 같으면 프런트매터 `order` 로 가릅니다.
+ * 최신순으로 쓸 때는 인자를 뒤집어 넣으세요 — comparePosts(b.data, a.data)
+ */
+export function comparePosts(
+  a: { publishedAt: Date; order?: number },
+  b: { publishedAt: Date; order?: number },
+) {
+  return a.publishedAt.getTime() - b.publishedAt.getTime() || (a.order ?? 0) - (b.order ?? 0);
+}
+
 export type CourseStatus = 'upcoming' | 'ongoing' | 'completed';
 
 /** 한국 기준 오늘 날짜 (YYYY-MM-DD). 빌드 서버가 어느 시간대든 같은 값이 나옵니다. */

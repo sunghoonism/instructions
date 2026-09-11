@@ -2,7 +2,7 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fmtDate, tagSlug } from '../../lib/format';
+import { fmtDate, tagSlug, comparePosts } from '../../lib/format';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('posts');
@@ -20,7 +20,7 @@ export const getStaticPaths = (async () => {
       tag,
       posts: posts
         .filter((p) => p.data.tags.includes(tag))
-        .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()),
+        .sort((a, b) => comparePosts(b.data, a.data)),
       courses: courses
         .filter((c) => c.data.tags.includes(tag))
         .sort((a, b) => b.data.startDate.getTime() - a.data.startDate.getTime()),
